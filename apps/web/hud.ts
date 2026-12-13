@@ -65,10 +65,6 @@ export function hud(story: Story) {
             "</div>"
         : text.done,
     );
-    set(
-      "money",
-      story.state.cash + " €　" + text.stress + " " + Math.round(stress),
-    );
     set("toast", story.timer > 0 ? story.message : "");
     const context = ride
       ? key("E") + text.exit
