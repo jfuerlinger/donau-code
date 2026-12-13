@@ -1,5 +1,20 @@
 import { test, expect } from "@playwright/test";
-test("Stadt startet", async ({ page }) => {
+test("Die Stadt startet vor den Fototexturen und bleibt beim Wechsel spielbar", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 800, height: 450 });
+  let resume!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/detail/road.webp", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const requested = page.waitForRequest("**/detail/road.webp", {
+    timeout: 45000,
+  });
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
@@ -9,14 +24,32 @@ test("Stadt startet", async ({ page }) => {
   await expect(page.locator("body")).toHaveAttribute("data-ready", "true", {
     timeout: 20000,
   });
-  await page.keyboard.press("w");
+  await requested;
+  const body = page.locator("body");
+  await expect(body).toHaveAttribute("data-detail", "loading");
+  await page.keyboard.press("e");
+  await expect(body).toHaveAttribute("data-pos", /,1$/, { timeout: 10000 });
+  resume();
+  await expect(body).toHaveAttribute("data-detail", "ready", {
+    timeout: 65000,
+  });
+  await expect(body).toHaveAttribute("data-pos", /,1$/);
+  await page.keyboard.press("e");
+  await expect(body).toHaveAttribute("data-pos", /,0$/, { timeout: 15000 });
   await page.screenshot({ path: "test-results/game.jpg" });
   expect(errors).toEqual([]);
 });
-test("Einsteigen, fahren, aussteigen", async ({ page }) => {
+test("Mit fehlender Fototextur einsteigen, fahren und aussteigen", async ({
+  page,
+}) => {
+  test.setTimeout(65000);
+  await page.route("**/detail/road.webp", (route) => route.abort());
   await page.goto("/");
   const body = page.locator("body");
   await expect(body).toHaveAttribute("data-ready", "true", { timeout: 25000 });
+  await expect(body).toHaveAttribute("data-detail", "fallback", {
+    timeout: 20000,
+  });
   const position = async () =>
     (await body.getAttribute("data-pos"))!.split(",").map(Number);
   const [x, z] = await position();

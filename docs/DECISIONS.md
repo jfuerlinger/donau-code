@@ -14,3 +14,11 @@
 - M7 verwendet Meshopt auf quantisierten Wand- und Dachpunkten, Gzip für die äußere Struktur, KTX2 für die prozedurale Fenstertextur und WebP für die Karte. Eine Canvas-Textur überbrückt das Laden des Transcoders. Terrain und Verkehrsnetz bleiben für das Gebiet im Speicher. Gebäudekacheln laden bis 605 m, wechseln ab 430 m zur vereinfachten Hülle und werden nach 750 m freigegeben.
 - Die zweite Region ist ein eigener, 400 × 400 m großer Ausschnitt in Urfahr. Dieselben Datenformate und dieselbe Projektion reichen hier aus. Das Stadtpaket wird über die URL gewählt. Andere nationale Bezugssysteme und Datenformate brauchen zusätzliche Konverter.
 - Vercel ist über die GitHub-Integration verbunden. Nur die erste Produktion wurde direkt mit der CLI angestoßen. Weitere Stände entstehen durch Push auf main. Der aktuelle Umfang braucht keinen externen Speicher.
+
+## Grafik nach dem Spielstart
+
+- Das erste spielbare Bild verwendet die bisherigen einfachen Modelle. Erst danach lädt ein dynamischer Import das Detailmodul und rund 5,5 MB lokal gehostete Fototexturen. Ein kurzer Vorlauf von 750 ms gibt dem Browser Zeit für erste Eingaben.
+- Materialdaten laden vor dem Umbau. Fehlt eine Datei, bleibt die Basisansicht spielbar. Mit `?quality=base` lässt sich diese Ansicht beibehalten. Die Tests verzögern oder blockieren die Asphalttextur gezielt.
+- GPU-Uploads und Modellwechsel verteilen sich auf mehrere Bilder. Three.js bereitet den Bodenshader asynchron vor. Beim ersten Übersetzen weiterer Shader sind kurze Ruckler möglich. Die Grafik wechselt ohne Neuladen des Spielstands, der Steuerung oder der Kollisionen.
+- Straßen, Gehwege, Grün und Wasser teilen eine aus den Kartendaten erzeugte Maske. PBR-Materialien nutzen fotografierte Oberflächen, Normalen und Rauheit. Sonnenlicht wirft dynamische Schatten im unmittelbaren Umfeld. Die Spiegelung nutzt ein Himmelsbild. Die Fenster, Rucksäcke, Kleidung, Autos und Baumkronen entstehen im Spiel.
+- Keine Bilder aus Google Maps, Earth oder Street View. Die überprüfte Bildreferenz aus dem Stadtmodell zeigte eine Dachaufsicht. Für die Straßensicht verwenden wir [freie Materialaufnahmen](../DATA_LICENSES.md#fototexturen). Sie erhöhen die Oberflächendetails. Die tatsächliche Farbe, Ausstattung und Alterung jeder Linzer Fassade lässt sich daraus nicht ableiten.

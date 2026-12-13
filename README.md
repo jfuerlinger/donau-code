@@ -6,6 +6,8 @@ Freitag, kurz vor Dienstschluss. Die Produktion steht und Alex Gruber von Byteuf
 
 ![Alex auf dem Vorplatz neben dem Stadion, im Hintergrund die Neue Donaubrücke](docs/images/spawn.jpg)
 
+Die erste Ansicht ist sofort steuerbar. Danach lädt das Spiel rund 5,5 MB Fototexturen, detailliertere Modelle, Spiegelungen und Schatten nach. Auf schwächeren Geräten kannst du die [einfache Grafik behalten](https://donau-code.vercel.app/?quality=base).
+
 ## Spielen
 
 Du startest auf dem Bürovorplatz. Drücke **E**, fahre mit **W** los und lenke mit **A/D**. Die türkise Linie zeigt die Richtung zum Ziel. Beim ersten Auftrag bleiben vier Minuten. Drücke am Ziel **F**. Nach einem Fehlschlag beginnt ein neuer Versuch.

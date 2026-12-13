@@ -46,7 +46,7 @@ const root = new T.Group(),
   skyline = sunset(scene);
 scene.add(root);
 root.add(land.ground);
-trees(root, land);
+const grove = trees(root, land);
 const extra: Pt[][] = [];
 const hero =
   cfg.id === "linz" && cfg.heroes.length ? heroes(root, land, extra) : null;
@@ -250,7 +250,7 @@ function action(code: string) {
           ui.credits +
           "</h2><p>" +
           ui.title +
-          ' · MIT</p><p>© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · ODbL</p><p>CC BY 4.0 · <a href="https://3d.linz.at/" target="_blank">3d.linz.at</a> · <a href="https://www.doris.at/" target="_blank">Land OÖ</a> · <a href="https://basemap.at/" target="_blank">basemap.at</a></p><p><a href="https://github.com/jfuerlinger/donau-code/blob/main/DATA_LICENSES.md" target="_blank">' +
+          ' · MIT</p><p>© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · ODbL</p><p>CC BY 4.0 · <a href="https://3d.linz.at/" target="_blank">3d.linz.at</a> · <a href="https://www.doris.at/" target="_blank">Land OÖ</a> · <a href="https://basemap.at/" target="_blank">basemap.at</a></p><p><a href="https://polyhaven.com/license" target="_blank">Poly Haven</a> · CC0</p><p><a href="https://github.com/jfuerlinger/donau-code/blob/main/DATA_LICENSES.md" target="_blank">' +
           ui.credits +
           "</a></p>" +
           btn("close", ui.back) +
@@ -411,6 +411,32 @@ function controls(dt: number) {
 let time = performance.now(),
   frames = 0,
   stamp = time;
+let drawDetails: ((floor: number, daylight: number) => void) | undefined;
+async function enhance() {
+  try {
+    document.body.dataset.detail = "loading";
+    const { upgrade } = await import("../../packages/engine/detail");
+    drawDetails = await upgrade({
+      renderer,
+      scene,
+      camera,
+      sun,
+      sky,
+      skyline,
+      land,
+      grove,
+      bounds: cfg.bounds,
+      tiles,
+      buildings: hero ? [hero.office.g, hero.stadium.g] : [],
+      car: fleet[0],
+      player: alex,
+      crowd,
+    });
+  } catch (error) {
+    document.body.dataset.detail = "fallback";
+    console.warn("Detail", error);
+  }
+}
 renderer.setAnimationLoop(() => {
   const now = performance.now(),
     dt = Math.max(0.001, Math.min(0.066, (now - time) / 1000));
@@ -517,7 +543,7 @@ renderer.setAnimationLoop(() => {
   if (Math.abs(su) < 58 && Math.abs(sv) < 40 && floor > 15.5)
     camera.position.y = Math.max(camera.position.y, y + 2.55);
   camera.lookAt(0, y + 1.18, 0);
-  if (crowd(x, z, dt, stress, speed)) {
+  if (crowd.update(x, z, dt, stress, speed)) {
     impact = true;
     stress += 12;
     speed *= 0.48;
@@ -596,9 +622,15 @@ renderer.setAnimationLoop(() => {
           " m"
         : "",
   );
+  drawDetails?.(floor, daylight);
   renderer.render(scene, camera);
+  if (drawDetails && document.body.dataset.detail === "loading")
+    document.body.dataset.detail = "ready";
   if (!document.body.dataset.ready) {
     document.body.dataset.ready = "true";
+    document.body.dataset.detail = "base";
+    if (params.get("quality") !== "base")
+      requestAnimationFrame(() => setTimeout(enhance, 750));
     document.body.dataset.at = String(Math.round(performance.now() - start));
   }
   document.body.dataset.heading = String(yaw);

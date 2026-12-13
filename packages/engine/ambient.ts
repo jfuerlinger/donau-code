@@ -127,5 +127,5 @@ export function activity(root: T.Group, land: Land) {
     }
     return impact;
   }
-  return update;
+  return { update, people: [...people, guard], cars };
 }

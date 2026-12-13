@@ -7,8 +7,9 @@ export function stream(
   renderer: T.WebGPURenderer,
   skip = (x: number, z: number) => false,
 ) {
-  const mat = facades(),
-    loaded = new Map<string, ReturnType<typeof buildings>>(),
+  const initial = facades();
+  let mat: T.Material = initial;
+  const loaded = new Map<string, ReturnType<typeof buildings>>(),
     pending = new Map<string, Promise<void>>();
   void import("three/addons/loaders/KTX2Loader.js")
     .then(async ({ KTX2Loader }) => {
@@ -17,9 +18,13 @@ export function stream(
         const tex = await loader.loadAsync("/window.ktx2");
         tex.wrapS = tex.wrapT = T.RepeatWrapping;
         tex.colorSpace = T.SRGBColorSpace;
-        mat.map?.dispose();
-        mat.map = tex;
-        mat.needsUpdate = true;
+        if (mat !== initial) {
+          tex.dispose();
+          return;
+        }
+        initial.map?.dispose();
+        initial.map = tex;
+        initial.needsUpdate = true;
         document.body.dataset.facade = "ktx2";
       } finally {
         loader.dispose();
@@ -63,6 +68,7 @@ export function stream(
             return;
           }
           const obj = buildings(data, land, mat, skip);
+          obj.mesh.castShadow = obj.mesh.receiveShadow = mat !== initial;
           loaded.set(k, obj);
           root.add(obj.mesh, obj.lod);
           obj.lod.visible = distance(k) > 430;
@@ -72,5 +78,14 @@ export function stream(
       );
     }
   }
-  return { update, loaded, pending };
+  function detail(material: T.MeshStandardMaterial) {
+    initial.map?.dispose();
+    initial.dispose();
+    mat = material;
+    for (const obj of loaded.values()) {
+      obj.mesh.material = obj.lod.material = mat;
+      obj.mesh.receiveShadow = obj.mesh.castShadow = true;
+    }
+  }
+  return { update, loaded, pending, detail };
 }

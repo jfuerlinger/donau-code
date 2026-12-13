@@ -122,7 +122,7 @@ export function human(parent: T.Group, jacket = 0x00b8b1, bag = true) {
       arm.rotation.x = riding ? 1.12 : -a * 0.72;
     }
   }
-  return { body, animate };
+  return { body, animate, torso, limbs, jacket };
 }
 export function vehicle(root: T.Group, kind: number, color = 0xea4d37) {
   const m = group(root);
@@ -259,6 +259,7 @@ export function trees(root: T.Group, land: Land) {
     }
   });
   root.add(trunks, leaves);
+  return { leaves, trunks };
 }
 export function shadow(root: T.Group, size: number) {
   const c = canvas(64, 64),

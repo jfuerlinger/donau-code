@@ -20,3 +20,7 @@ Der große Ausschnitt umfasst 2 800 × 2 900 m. Der Import ergibt 10 968 CityGML
 Die Testfahrt in Chrome steuerte vom Bürovorplatz am Stadion zum Hauptplatz, wendete dort und erreichte über die Nibelungenbrücke Urfahr. Der Test sendet Gamepad-Eingaben und kontrolliert die Bodenhöhe. Er prüft einen Weg. Die Dialogprüfung versetzt Alex jeweils ans Ziel. Sie prüft nicht alle Anfahrtswege, keine vollständige Kampagne in Echtzeit und keinen physischen Controller.
 
 Die Wiederholung mit dem lokalen Produktionsbuild durchlief 46 Wegpunkte inklusive Start. Die beobachteten Y-Werte lagen zwischen 3,91 und 11,62 m über dem lokalen Nullniveau. Das prüft die Spielphysik auf dieser Strecke und ist keine Höhenvermessung.
+
+## Nachgeladene Oberflächen
+
+Die Detailstufe verändert weder Gelände noch Straßenachsen oder Kollisionsflächen. Die Straßentexturen orientieren sich an einer Maske mit 0,5 m Rasterweite. Pflasterfugen, Fahrbahnmarkierungen, Fensterteilungen, Jalousien, Bewuchs, Wolken und Reflexionen sind gestalterische Annahmen. Die Donau bleibt an den Brücken an das vereinfachte Höhenraster gebunden. Die Ansichten sind stilisierte Spielszenen.
