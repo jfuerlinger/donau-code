@@ -6,3 +6,4 @@
 - Nur abgeleitete Daten und eigener Code im öffentlichen Repository. Rohdaten, private Vorlagen und Zugangsdaten bleiben lokal.
 - M2 nutzt Python für GDAL, PROJ und Osmium. Die Browser-App bleibt rein statisch. Der OSM-Extrakt von BBBike liefert lokal zusammensetzbare Multipolygone. WMTS verwendet die offizielle Matrixbezeichnung für EPSG 3857. Es gibt keine Google-Daten.
 - Dezimeterkoordinaten, 250-m-Kacheln mit Gzip und Worker. Brücken aus dem Straßennetz, weil einige CityGML-Brücken als sehr große Gebäude geliefert werden. Das Höhenraster ist zugleich Boden für die Spielfigur.
+- M3 hält die Kamera relativ zum Spieler, verschiebt den Szenenursprung pro Bild und lädt Gebäude um die aktuelle Position. Rapier simuliert horizontale Kollisionen gegen nahe Gebäudeumrisse. Vertikal folgen Fahrzeuge der gleichen Dreiecksinterpolation wie das Terrain. Sprünge nutzen Schwerkraft. Das Fahrmodell ist auf direkte Arcade-Steuerung ausgelegt.

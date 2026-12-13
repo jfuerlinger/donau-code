@@ -13,3 +13,26 @@ test("Stadt startet", async ({ page }) => {
   await page.screenshot({ path: "test-results/game.jpg" });
   expect(errors).toEqual([]);
 });
+test("Einsteigen, fahren, aussteigen", async ({ page }) => {
+  await page.goto("/");
+  const body = page.locator("body");
+  await expect(body).toHaveAttribute("data-ready", "true", { timeout: 25000 });
+  const position = async () =>
+    (await body.getAttribute("data-pos"))!.split(",").map(Number);
+  const [x, z] = await position();
+  await page.keyboard.press("e");
+  await expect.poll(async () => (await position())[3]).toBe(1);
+  await page.keyboard.down("w");
+  await expect
+    .poll(
+      async () => {
+        const [a, b] = await position();
+        return Math.hypot(x - a, z - b);
+      },
+      { timeout: 12000 },
+    )
+    .toBeGreaterThan(6);
+  await page.keyboard.up("w");
+  await page.keyboard.press("e");
+  await expect.poll(async () => (await position())[3]).toBe(0);
+});

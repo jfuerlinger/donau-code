@@ -228,7 +228,9 @@ export function buildings(
       ),
       roof = new T.Color([0x84535a, 0x59596b, 0x995550, 0x586678][seed % 4]);
     for (const f of walls) batch.face(f, true, tint, glass ? 22 : 34);
-    for (const f of roofs) batch.face(f, false, roof, 1);
+    for (const f of roofs)
+      if (f.some(([a, b, h]) => h / 10 > land.height(a / 10, b / 10) + 2))
+        batch.face(f, false, roof, 1);
   }
   return { mesh: batch.mesh(mat), blocks };
 }
