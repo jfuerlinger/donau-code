@@ -5,16 +5,23 @@ import {stream} from '../../packages/engine/tiles'
 import {physics} from '../../packages/engine/physics'
 import {human,vehicle,trees,shadow} from '../../packages/engine/models'
 import cfg from '../../cities/linz/manifest.json'
+import {heroes} from '../../cities/linz/heroes'
 const start=performance.now()
 const [{scene,camera,renderer,sun,sky},land,phys]=await Promise.all([view(),landscape(cfg),physics()])
 const root=new T.Group(),skyline=sunset(scene)
 scene.add(root);root.add(land.ground)
 trees(root,land)
 const extra:Pt[][]=[]
-const tiles=stream(root,land,cfg.id)
+const hero=heroes(root,land,extra)
+const tiles=stream(root,land,cfg.id,hero.skip)
 let [x,z]=cfg.spawn,yaw=-1.98,pitch=.21,orbit=0,speed=0,gravity=0,jump=0,ride=0,stress=0
+const check=new URLSearchParams(location.search).get('view')
+if(check==='stand'){[x,z]=hero.stadium.world(-20,-36);yaw=-2.53}
+if(check==='entry'){[x,z]=hero.stadium.world(-20,-66);yaw=-2.53}
+if(check==='office'){[x,z]=hero.office.world(-20,0);yaw=.68}
+if(check==='home'){[x,z]=hero.office.world(-56,0);yaw=.681;pitch=.03}
 const alex=human(root),shade=shadow(root,1.58)
-const parking=[[198,-651],[201,-648],[204,-652]]
+const parking=[[198.8,-649.9],[202,-648],[204,-652]]
 const fleet=parking.map(([a,b],i)=>{
  const m=vehicle(root,i+1);m.position.set(a,land.height(a,b),b);m.rotation.y=-yaw;return m
 })
@@ -65,6 +72,9 @@ renderer.setAnimationLoop(()=>{
  root.position.set(-x,0,-z)
  const u=-Math.sin(yaw+orbit),v=Math.cos(yaw+orbit),n=phys.behind(x,z,u,v,ride===1?7.4:4.15)
  camera.position.set(u*n,Math.max(land.height(x+u*n,z+v*n)+.55,y+1.23+n*Math.tan(pitch)+(ride===1?.7:0)),v*n)
+ for(let f=.2;f<=1;f+=.2)camera.position.y=Math.max(camera.position.y,y+1+(land.height(x+u*n*f,z+v*n*f)+.57-y-1)/f)
+ const [su,sv]=hero.stadium.local(x,z)
+ if(Math.abs(su)<58&&Math.abs(sv)<40&&floor>15.5)camera.position.y=Math.max(camera.position.y,y+3.99)
  camera.lookAt(0,y+1.18,0)
  hud.innerHTML='DONAU CODE<br><small>'+ (ride?'E · Aussteigen    '+Math.round(Math.abs(speed)*3.6)+' km/h':nearby()>=0?'E · '+['Auto','Scooter','Rad'][nearby()]:'WASD · Shift · Leertaste')+'</small>'
  renderer.render(scene,camera)
