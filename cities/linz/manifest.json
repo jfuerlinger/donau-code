@@ -1,0 +1,38 @@
+{
+  "id": "linz",
+  "name": "Linz",
+  "origin": [71500, 353000, 250],
+  "bbox": [14.275, 48.3, 14.312, 48.325],
+  "bounds": [-1600, -1600, 1200, 1300],
+  "spawn": [200, -653],
+  "sources": {
+    "osm": "https://download.bbbike.org/osm/bbbike/Linz/Linz.osm.pbf",
+    "city": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/",
+    "dgm": "https://e-gov.ooe.gv.at/at.gv.ooe.intramapgem/dop/downloads/40101/40101_DGM_tif.zip",
+    "ortho": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/"
+  },
+  "sheets": [
+    523640, 523648, 523656, 523664, 533641, 533642, 533643, 533649, 533650,
+    533651, 533657, 533658, 533659, 533665, 533666, 533667
+  ],
+  "licenses": [
+    "OpenStreetMap ODbL",
+    "3d.linz.at CC BY 4.0",
+    "Land OÖ CC BY 4.0",
+    "basemap.at CC BY 4.0"
+  ],
+  "pois": {
+    "Stadion": [147, -603],
+    "Büro": [230, -679],
+    "Hauptplatz": [-750, 550],
+    "Ars Electronica Center": [-850, 146],
+    "Lentos": [-546, 300],
+    "Brucknerhaus": [-267, 70],
+    "Tabakfabrik": [117, -109],
+    "Nibelungenbrücke": [-851, 346],
+    "VÖEST-Brücke": [125, -975],
+    "Donaupark": [-351, 115]
+  },
+  "heroes": ["office", "stadium"],
+  "quests": "de.json"
+}

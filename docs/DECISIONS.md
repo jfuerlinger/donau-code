@@ -4,3 +4,5 @@
 - Ein npm-Lockfile, ES-Module, striktes TypeScript, Vite ab Projektwurzel. Three WebGPURenderer wählt die Grafik-API. Playwright prüft die tatsächliche Canvas-Initialisierung.
 - Entwicklungsrechner macOS. Nutzerbefehle für PowerShell, keine Shell-Verkettungen in der Datenaufbereitung.
 - Nur abgeleitete Daten und eigener Code im öffentlichen Repository. Rohdaten, private Vorlagen und Zugangsdaten bleiben lokal.
+- M2 nutzt Python für GDAL, PROJ und Osmium. Die Browser-App bleibt rein statisch. Der OSM-Extrakt von BBBike liefert lokal zusammensetzbare Multipolygone. WMTS verwendet die offizielle Matrixbezeichnung für EPSG 3857. Es gibt keine Google-Daten.
+- Dezimeterkoordinaten, 250-m-Kacheln mit Gzip und Worker. Brücken aus dem Straßennetz, weil einige CityGML-Brücken als sehr große Gebäude geliefert werden. Das Höhenraster ist zugleich Boden für die Spielfigur.
