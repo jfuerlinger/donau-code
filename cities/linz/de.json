@@ -1,0 +1,186 @@
+[
+  {
+    "title": "Freitagsdeployment",
+    "reward": 420,
+    "limit": 240,
+    "steps": [
+      {
+        "at": [-743, 550],
+        "goal": "Erreiche den Serverraum am Hauptplatz",
+        "line": "Mira · 16 Uhr 59. Die Produktion steht. Wer hat deployt?",
+        "choices": ["Ein sehr mutiger Cronjob.", "Ich. Rollback läuft."]
+      }
+    ]
+  },
+  {
+    "title": "Ticketsystem down",
+    "reward": 550,
+    "steps": [
+      {
+        "at": [215, -628],
+        "goal": "Repariere die Kasse bei Tor 3",
+        "line": "Lea · Ankick in fünf Minuten. Schalte Strom und Kasse ein, aber lass den Testmodus aus.",
+        "circuit": ["Strom", "Testmodus", "Kasse"],
+        "mask": 5
+      }
+    ]
+  },
+  {
+    "title": "Wer kennt die Anforderung?",
+    "reward": 640,
+    "steps": [
+      {
+        "at": [91, 12],
+        "goal": "Frag den Vertrieb bei der Tabakfabrik",
+        "line": "Toni · Der Kunde will ALLES. Aber bitte nur einen Knopf.",
+        "choices": ["Ein Knopf genügt.", "Wir brauchen einen Expertenmodus."]
+      },
+      {
+        "at": [-162, 89],
+        "goal": "Triff die Technik am Brucknerhaus",
+        "line": "Sam · Die API hat vierzig Pflichtfelder. Ein Knopf? Geh bitte.",
+        "choices": [
+          "Mit sinnvollen Standardwerten.",
+          "Dann zeigen wir alle Felder."
+        ]
+      },
+      {
+        "at": [-461, 315],
+        "goal": "Hol die Freigabe beim Lentos",
+        "line": "Nora · Es muss narrensicher sein. Unsere Geschäftsführung testet persönlich.",
+        "choices": ["Assistent mit einem Knopf", "Alle Optionen im Formular"],
+        "remember": true
+      }
+    ]
+  },
+  {
+    "title": "Legacy-Code",
+    "reward": 720,
+    "steps": [
+      {
+        "at": [-409, 182],
+        "goal": "Such Ferdl im Donaupark beim Lentos",
+        "line": "Ferdl · Die Zeile ohne Kommentar? Die ist für Schaltjahre. Nix angreifen!",
+        "search": true,
+        "radius": 8
+      }
+    ]
+  },
+  {
+    "title": "Demo beim Kunden",
+    "reward": 860,
+    "steps": [
+      {
+        "at": [-461, 315],
+        "goal": "Hol das Notebook beim Lentos ab",
+        "line": "Mira · Im Koffer ist unser einziges funktionierendes Build. Fahr gscheit."
+      },
+      {
+        "at": [-855, 170],
+        "goal": "Bring die Demo heil nach Urfahr",
+        "line": "Nora · Kaum zu glauben. Es läuft sogar außerhalb der Entwicklungsumgebung.",
+        "fragile": true,
+        "vehicle": true
+      }
+    ]
+  },
+  {
+    "title": "Phishing-Alarm",
+    "reward": 930,
+    "steps": [
+      {
+        "at": [-409, 182],
+        "goal": "Finde die falsche IT-Aushilfe im Park",
+        "line": "Mira · Wer im Park Passwörter gegen Leberkäs tauscht, gehört nicht zu uns."
+      },
+      {
+        "at": [-409, 182],
+        "end": [-321, 121],
+        "goal": "Hol die flüchtende Aushilfe ein",
+        "line": "Jo · Mei, die Schulung zur Datensicherheit hab ich wohl falsch verstanden.",
+        "radius": 5
+      }
+    ]
+  },
+  {
+    "title": "Code-Review an der Schule",
+    "reward": 1050,
+    "steps": [
+      {
+        "at": [-1039, -191],
+        "goal": "Prüfe den Schülercode in Urfahr",
+        "line": "Leni · for (let i = 0; i <= liste.length; i++) … warum ist der letzte Eintrag undefined?",
+        "choices": [
+          "Die Liste ist zu kurz.",
+          "Die Schleife läuft einmal zu oft.",
+          "Einfach neu starten."
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "title": "Go-Live",
+    "reward": 1600,
+    "steps": [
+      {
+        "at": [222, -670],
+        "goal": "Starte den Release in deinem Büro",
+        "line": "Mira · Der Kunde erinnert sich an die Freigabe. Was haben wir ihm versprochen?",
+        "choices": ["Assistent mit einem Knopf", "Alle Optionen im Formular"],
+        "recall": true,
+        "radius": 6
+      },
+      {
+        "at": [200, -653],
+        "goal": "Feiere mit dem Team am Vorplatz",
+        "line": "Alex · Alles grün. Kein einziger Anruf. Ist eh das Telefon angesteckt?"
+      }
+    ]
+  },
+  {
+    "title": "Kaffee holen",
+    "side": true,
+    "reward": 45,
+    "steps": [
+      {
+        "at": [-724, 596],
+        "goal": "Zwei Verlängerte vom Hauptplatz",
+        "line": "Pia · Milch? Zucker? Oder direkt ins Ticketsystem damit?"
+      },
+      {
+        "at": [200, -653],
+        "goal": "Liefer den Kaffee beim Büro ab",
+        "line": "Sam · Die einzige Abhängigkeit ohne Versionskonflikte."
+      }
+    ]
+  },
+  {
+    "title": "Parkplatz suchen",
+    "side": true,
+    "reward": 85,
+    "steps": [
+      {
+        "at": [198, -651],
+        "goal": "Park das Auto am Vorplatz",
+        "line": "Mira · Heute sogar vor dem Daily. Rekord!",
+        "park": true,
+        "radius": 6
+      }
+    ]
+  },
+  {
+    "title": "Daily in 15 Minuten",
+    "side": true,
+    "reward": 120,
+    "limit": 900,
+    "steps": [
+      {
+        "at": [222, -670],
+        "goal": "Sei pünktlich im Büro",
+        "line": "Sam · Gestern Meetings. Heute Meetings. Blocker? Meetings.",
+        "radius": 6
+      }
+    ]
+  }
+]

@@ -1,0 +1,26 @@
+:root{color:#fff;font:500 14px "Inter Variable",sans-serif;--mint:#66ffda;--ink:#13192a;--panel:linear-gradient(115deg,#121627ef,#1e2039d9)}
+*{box-sizing:border-box}
+body{margin:0;background:#191b2a;overflow:hidden;user-select:none}
+canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;background:linear-gradient(#130f222e,transparent 19%,transparent 73%,#140f2538)}
+#hud>div{position:absolute}
+#brand{display:flex;align-items:center;gap:8px;top:24px;left:30px;text-shadow:1px 3px 6px #160f2f66;filter:drop-shadow(0 1px 3px #29182f66)}
+strong{font:italic 800 36px/.92 'Barlow Condensed';letter-spacing:-.7px}i,.target,.eyebrow{color:var(--mint)}
+.plate,section,#prompt,#toast{background:var(--panel);box-shadow:0 6px 26px #0f12252b;border:1px solid #ffffff24;border-radius:12px}
+#mission{top:84px;left:32px;padding:17px 22px 15px;width:294px;border-left:4px solid var(--mint)}
+.eyebrow{text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:1.75px}
+h2{font:700 29px/1.1 'Barlow Condensed';margin:7px 0}
+p{margin:0 0 12px;color:#e0e1e9;font-size:13px;line-height:1.55}
+.target{font-weight:750;font-size:14px}
+.arrow{display:inline-block;font-size:20px;margin-right:6px;line-height:1}
+#money{right:32px;top:28px;padding:14px 20px;font-weight:700;font-variant-numeric:tabular-nums}
+#source{bottom:5px;left:12px;font-size:10px;text-shadow:0 1px 3px #000;background:#161933aa;padding:2px 6px;border-radius:4px}
+#prompt,#toast{bottom:32px;left:50%;transform:translateX(-50%);padding:11px 17px;font-size:13px;font-weight:650}
+#toast{bottom:19%;z-index:4;color:var(--mint);pointer-events:none}
+#toast:empty{display:none}
+kbd{font:750 12px "Inter Variable";border:1px solid #ffffff80;border-bottom-width:2px;display:inline-block;border-radius:5px;padding:3px 6px;margin-right:8px;background:#ffffff1a;min-width:24px;text-align:center}
+#overlay:not([hidden]){position:fixed;inset:0;background:#10142d85;display:grid;place-items:center;backdrop-filter:blur(6px)}
+section{padding:26px;width:min(510px,94vw);max-height:90vh;overflow:auto;background:#14192ff5}
+section h2{margin-bottom:20px}
+button{color:white;border:1px solid #ffffff24;background:#ffffff0b;padding:12px 14px;margin-top:5px;font:inherit;width:100%;text-align:left;border-radius:7px;cursor:pointer}
+button:hover,button:focus{border-color:var(--mint);color:var(--mint)}
