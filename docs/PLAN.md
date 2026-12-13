@@ -1,0 +1,14 @@
+# Donau Code
+
+Eine frei befahrbare, stilisierte Stadt mit eigener Geschichte. Maßstab 1 m.
+Jeden Stand lokal bauen, im Browser spielen, Bild prüfen, getrennt committen und auf main veröffentlichen. Externe Blockaden protokollieren und unabhängige Arbeiten fortführen.
+
+1. Grundgerüst mit steuerbarer 3D-Szene, CI, öffentlichem GitHub-Projekt und Vercel-Git-Anbindung.
+2. Quellen und Lizenzen prüfen, Gebiet anhand der POIs abgrenzen, metrisch projizieren, kacheln, Gelände, Wasser, Straßen und Bebauung begehen.
+3. Alex animieren, Kollisionswelt und Verfolgungskamera einrichten, drei Fahrzeuge und Streaming erproben.
+4. Stadion und Bürohaus anhand der verfügbaren Referenzen ausarbeiten, Zugänge und Innenräume testen.
+5. Validierte Aufträge, Entscheidungen, Belohnungen, acht Haupt- und drei Nebenaufträge durchspielen.
+6. Verkehr, Passanten, Stress, Tageslauf, Wetter, Klang, Karte, Spielstand und Eingaben zusammenführen.
+7. Zweite Region aus Konfiguration erzeugen, Leistung messen, Browser und Strecke prüfen, Dokumentation und Release v1.0.0.
+
+Abnahme anhand von Browserprotokollen, Screenshots, Pipeline- und Logiktests, GitHub Actions und Live-URL. Fehlende Messungen und Schätzungen explizit ausweisen.
