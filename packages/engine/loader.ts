@@ -1,3 +1,4 @@
+import { decode } from "./decode.mjs";
 self.onmessage = async ({ data: url }) => {
   try {
     const res = await fetch(url);
@@ -5,7 +6,7 @@ self.onmessage = async ({ data: url }) => {
     const value = await new Response(
       res.body.pipeThrough(new DecompressionStream("gzip")),
     ).json();
-    self.postMessage({ url, value });
+    self.postMessage({ url, value: await decode(value) });
   } catch (e) {
     self.postMessage({ url, error: url + String(e) });
   }

@@ -31,8 +31,20 @@
     "Tabakfabrik": [117, -109],
     "Nibelungenbrücke": [-851, 346],
     "VÖEST-Brücke": [125, -975],
-    "Donaupark": [-351, 115]
+    "Donaupark": [-351, 115],
+    "Neue Donaubrücke": [-94, -662]
   },
   "heroes": ["office", "stadium"],
-  "quests": "de.json"
+  "quests": "de.json",
+  "parking": [
+    [198.8, -649.9],
+    [202, -648],
+    [204, -652]
+  ],
+  "spawnPoints": {
+    "office": [222, -670],
+    "stadium": [215, -628],
+    "stand": [198, -603]
+  },
+  "sourceFiles": { "osm": "linz.osm.pbf", "dgm": "terrain.zip" }
 }

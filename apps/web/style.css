@@ -299,3 +299,13 @@ a {
     bottom: 100px;
   }
 }
+
+#hints:empty {
+  display: none;
+}
+#hud #speed {
+  bottom: 32px;
+}
+#mini {
+  overflow: visible;
+}

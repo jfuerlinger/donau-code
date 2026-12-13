@@ -1,0 +1,13 @@
+[
+  {
+    "title": "Grüße aus Urfahr",
+    "reward": 50,
+    "steps": [
+      {
+        "goal": "Finde den Eingang am Ars Electronica Center",
+        "line": "Mira · Läuft auch nördlich der Donau. Passt!",
+        "at": [-855, 170]
+      }
+    ]
+  }
+]

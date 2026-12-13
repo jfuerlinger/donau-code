@@ -145,7 +145,7 @@ export function atlas(
         (debug ? ui.debug : ui.map) +
         "　 /　" +
         ui.tap +
-        '</div><div id="chart"></div>' +
+        '</div><div id="chart"></div><small>© OpenStreetMap · 3d.linz.at · Land OÖ · basemap.at</small>' +
         btn("delete", ui.remove) +
         btn("close", ui.back) +
         "</section>",

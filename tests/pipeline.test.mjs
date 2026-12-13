@@ -1,3 +1,4 @@
+import { decode } from "../packages/engine/decode.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { gunzipSync } from "node:zlib";
@@ -21,9 +22,23 @@ test("Höhenraster vollständig, Straßennetz und Fluss vorhanden", () => {
     ),
   );
 });
-test("Kacheln dekodierbar, Stadtmodell und Ergänzungen", () => {
+test("Kacheln dekodierbar, Stadtmodell und Ergänzungen", async () => {
   const counts = [0, 0];
   for (const key of map.tiles)
-    for (const rec of read(key)) counts[rec.length - 3]++;
+    for (const rec of await decode(read(key))) counts[rec.length - 3]++;
   assert.ok(counts[0] > 0 && counts[1] > 3000);
+});
+
+test("Testregion Urfahr mit eigener Pipeline-Ausgabe", async () => {
+  const input = JSON.parse(gunzipSync(readFileSync("public/urfahr/map.bin")));
+  assert.equal(input.heights.length, 41);
+  assert.ok(input.tiles.length > 0 && input.tiles.length < map.tiles.length);
+  for (const key of input.tiles)
+    assert.ok(
+      (
+        await decode(
+          JSON.parse(gunzipSync(readFileSync("public/urfahr/" + key + ".bin"))),
+        )
+      ).length,
+    );
 });

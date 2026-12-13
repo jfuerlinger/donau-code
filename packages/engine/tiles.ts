@@ -4,25 +4,52 @@ export function stream(
   root: T.Group,
   land: Land,
   id: string,
+  renderer: T.WebGPURenderer,
   skip = (x: number, z: number) => false,
 ) {
   const mat = facades(),
     loaded = new Map<string, ReturnType<typeof buildings>>(),
     pending = new Map<string, Promise<void>>();
-  let last = "";
+  void import("three/addons/loaders/KTX2Loader.js")
+    .then(async ({ KTX2Loader }) => {
+      const loader = new KTX2Loader().detectSupport(renderer);
+      try {
+        const tex = await loader.loadAsync("/window.ktx2");
+        tex.wrapS = tex.wrapT = T.RepeatWrapping;
+        tex.colorSpace = T.SRGBColorSpace;
+        mat.map?.dispose();
+        mat.map = tex;
+        mat.needsUpdate = true;
+        document.body.dataset.facade = "ktx2";
+      } finally {
+        loader.dispose();
+      }
+    })
+    .catch(() => {
+      /* Canvas facade remains available without the transcoder. */
+    });
+  let last = "",
+    currentX = 0,
+    currentZ = 0;
   function update(x: number, z: number) {
     const center = [Math.floor(x / 75), Math.floor(z / 75)].join();
     if (center === last) return;
     last = center;
+    currentX = x;
+    currentZ = z;
     const distance = (k: string) => {
       const [i, j] = k.split("_").map(Number);
-      return Math.hypot(i * 250 + 125 - x, j * 250 + 125 - z);
+      return Math.hypot(i * 250 + 125 - currentX, j * 250 + 125 - currentZ);
     };
     for (const [k, obj] of loaded)
       if (distance(k) > 750) {
-        root.remove(obj.mesh);
+        root.remove(obj.mesh, obj.lod);
         obj.mesh.geometry.dispose();
+        obj.lod.geometry.dispose();
         loaded.delete(k);
+      } else {
+        obj.lod.visible = distance(k) > 430;
+        obj.mesh.visible = !obj.lod.visible;
       }
     for (const k of land.data.tiles
       .filter((k) => distance(k) < 605)
@@ -31,9 +58,15 @@ export function stream(
       pending.set(
         k,
         load<Model[]>("/" + id + "/" + k + ".bin").then(async (data) => {
+          if (distance(k) > 750) {
+            pending.delete(k);
+            return;
+          }
           const obj = buildings(data, land, mat, skip);
           loaded.set(k, obj);
-          root.add(obj.mesh);
+          root.add(obj.mesh, obj.lod);
+          obj.lod.visible = distance(k) > 430;
+          obj.mesh.visible = !obj.lod.visible;
           pending.delete(k);
         }),
       );

@@ -4,10 +4,22 @@ import { landscape, type Pt } from "../../packages/engine/geo";
 import { stream } from "../../packages/engine/tiles";
 import { physics } from "../../packages/engine/physics";
 import { human, vehicle, trees, shadow } from "../../packages/engine/models";
-import cfg from "../../cities/linz/manifest.json";
+import type City from "../../cities/linz/manifest.json";
+const cities = import.meta.glob<typeof City>("../../cities/*/manifest.json", {
+  import: "default",
+});
+const scripts = import.meta.glob("../../cities/*/*.json", {
+  import: "default",
+});
+const params = new URLSearchParams(location.search);
+const path =
+  "../../cities/" + (params.get("city") ?? "linz") + "/manifest.json";
+const cfg = await (cities[path] ?? cities["../../cities/linz/manifest.json"])();
+const data = await scripts["../../cities/" + cfg.id + "/" + cfg.quests]();
+
 import { heroes } from "../../cities/linz/heroes";
 import { Story } from "../../packages/gameplay/quests";
-import data from "../../cities/linz/de.json";
+
 import { activity } from "../../packages/engine/ambient";
 import { bridges } from "../../cities/linz/bridges";
 import { synth } from "../../packages/gameplay/audio";
@@ -28,17 +40,20 @@ const [{ scene, camera, renderer, sun, sky }, land, phys] = await Promise.all([
   landscape(cfg),
   physics(),
 ]);
+document.body.dataset.api =
+  "isWebGPUBackend" in renderer.backend ? "WebGPU" : "WebGL2";
 const root = new T.Group(),
   skyline = sunset(scene);
 scene.add(root);
 root.add(land.ground);
 trees(root, land);
 const extra: Pt[][] = [];
-const hero = heroes(root, land, extra);
-bridges(root, land);
+const hero =
+  cfg.id === "linz" && cfg.heroes.length ? heroes(root, land, extra) : null;
+if (hero) bridges(root, land);
 const map = atlas(land, cfg, story),
   crowd = activity(root, land);
-const tiles = stream(root, land, cfg.id, hero.skip);
+const tiles = stream(root, land, cfg.id, renderer, hero?.skip);
 let [x, z] = cfg.spawn,
   yaw = -1.98,
   pitch = 0.21,
@@ -49,30 +64,26 @@ let [x, z] = cfg.spawn,
   ride = 0,
   stress = 0;
 const check = new URLSearchParams(location.search).get("view");
-if (check === "stand") {
+if (hero && check === "stand") {
   [x, z] = hero.stadium.world(-20, -36);
   yaw = -2.53;
 }
-if (check === "entry") {
+if (hero && check === "entry") {
   [x, z] = hero.stadium.world(-20, -66);
   yaw = -2.53;
 }
-if (check === "office") {
+if (hero && check === "office") {
   [x, z] = hero.office.world(-20, 0);
   yaw = 0.68;
 }
-if (check === "home") {
+if (hero && check === "home") {
   [x, z] = hero.office.world(-56, 0);
   yaw = 0.681;
   pitch = 0.03;
 }
 const alex = human(root),
   shade = shadow(root, 1.58);
-const parking = [
-  [198.8, -649.9],
-  [202, -648],
-  [204, -652],
-];
+const parking = cfg.parking;
 const fleet = parking.map(([a, b], i) => {
   const m = vehicle(root, i + 1);
   m.position.set(a, land.height(a, b), b);
@@ -218,7 +229,7 @@ function action(code: string) {
         z,
         yaw,
         code === "KeyB",
-        [...tiles.loaded.values()].flatMap((t) => t.blocks),
+        [...tiles.loaded.values()].flatMap((t) => t.blocks).concat(extra),
       );
     }
     return;
@@ -297,8 +308,24 @@ function action(code: string) {
   if (code === "Space" && !ride && jump === 0) gravity = 6;
   if (code === "KeyE") {
     if (ride) {
-      x += Math.cos(yaw) * 1.46;
-      z += Math.sin(yaw) * 1.46;
+      const dx = Math.cos(yaw),
+        dz = Math.sin(yaw);
+      for (const side of [1, -1]) {
+        const a = x + dx * side * 1.46,
+          b = z + dz * side * 1.46;
+        if (
+          phys.behind(x, z, dx * side, dz * side, 2) < 1.76 ||
+          land.height(a, b) < -0.5 ||
+          a <= cfg.bounds[0] + 3 ||
+          a >= cfg.bounds[2] - 3 ||
+          b <= cfg.bounds[1] + 3 ||
+          b >= cfg.bounds[3] - 3
+        )
+          continue;
+        x = a;
+        z = b;
+        break;
+      }
       ride = 0;
       speed = 0;
     } else {
@@ -471,7 +498,7 @@ renderer.setAnimationLoop(() => {
   const u = -Math.sin(yaw + orbit),
     v = Math.cos(yaw + orbit);
   let n = phys.behind(x, z, u, v, ride === 1 ? 7.4 : 4.15);
-  const [su, sv] = hero.stadium.local(x, z);
+  const [su, sv] = hero?.stadium.local(x, z) ?? [Infinity, Infinity];
   if (Math.abs(su) < 58 && Math.abs(sv) < 40 && floor > 15.5)
     n = Math.min(n, 2.4);
   camera.position.set(
@@ -574,6 +601,7 @@ renderer.setAnimationLoop(() => {
     document.body.dataset.ready = "true";
     document.body.dataset.at = String(Math.round(performance.now() - start));
   }
+  document.body.dataset.heading = String(yaw);
   document.body.dataset.pos = [x, z, y, ride].join();
   if (++frames > 0 && now - stamp >= 1000) {
     document.body.dataset.fps = ((frames * 1000) / (now - stamp)).toFixed(1);

@@ -194,6 +194,7 @@ export function buildings(
   skip: (x: number, z: number) => boolean,
 ) {
   const batch = new Batch(),
+    far = new Batch(),
     blocks: Pt[][] = [];
   for (const m of records) {
     let ground: Pt[][], walls: Face[], roofs: Face[];
@@ -227,10 +228,41 @@ export function buildings(
           : [0xffdfb8, 0xf6b999, 0xeee0ce, 0xe6bca9, 0xc0caca][seed % 5],
       ),
       roof = new T.Color([0x84535a, 0x59596b, 0x995550, 0x586678][seed % 4]);
+    const high = roofs.reduce(
+      (h, f) => f.reduce((a, v) => Math.max(a, v[2]), h),
+      -Infinity,
+    );
+    const outline = ground.reduce((a, b) => (a.length > b.length ? a : b));
+    if (high > land.height(x, z) * 10 + 34) {
+      const simple = outline.filter(
+        (_, i) => i % Math.max(1, Math.floor(outline.length / 10)) === 0,
+      );
+      far.face(
+        simple.map(([u, v]) => [u, v, high]),
+        false,
+        roof,
+        1,
+      );
+      simple.forEach(([a, b], i) => {
+        const [u, v] = simple[(i + 1) % simple.length];
+        const low = land.height(x, z) * 10 - 35;
+        far.face(
+          [
+            [a, b, low],
+            [u, v, low],
+            [u, v, high],
+            [a, b, high],
+          ],
+          true,
+          tint,
+          35,
+        );
+      });
+    }
     for (const f of walls) batch.face(f, true, tint, glass ? 22 : 34);
     for (const f of roofs)
       if (f.some(([a, b, h]) => h / 10 > land.height(a / 10, b / 10) + 2))
         batch.face(f, false, roof, 1);
   }
-  return { mesh: batch.mesh(mat), blocks };
+  return { mesh: batch.mesh(mat), lod: far.mesh(mat), blocks };
 }

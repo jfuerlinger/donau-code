@@ -10,3 +10,5 @@ Die MIT-Lizenz gilt für den Programmcode. Die aufbereiteten Geodaten unter publ
 | Datenquelle: [basemap.at](https://basemap.at/), CC BY 4.0 | [Orthofoto](https://basemap.at/orthofoto/), WMTS Stufe 16 am 13.12.2026, reprojiziert, beschnitten und komprimiert. Lokales Flugdatum ungeklärt |
 
 Katalogdaten und Abruf nennen keine einheitlichen Aufnahmezeitpunkte. Ansichten in der Dokumentation enthalten dieselben bearbeiteten Daten. Die österreichischen Quellen sind unabhängig vom OSM-Datensatz über die Links zugänglich.
+
+Die Schriften Barlow Condensed und Inter stehen unter SIL OFL 1.1. Die Lizenztexte für die ausgelieferten Bibliotheken und Schriften liegen in [public/licenses](public/licenses/). Der KTX2-Transcoder von [Basis Universal](https://github.com/BinomialLLC/basis_universal) steht unter der Apache-Lizenz 2.0 wie Rapier.

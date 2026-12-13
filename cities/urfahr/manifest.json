@@ -1,0 +1,31 @@
+{
+  "id": "urfahr",
+  "name": "Urfahr",
+  "origin": [71500, 353000, 250],
+  "bbox": [14.28015, 48.30945, 14.2858, 48.3132],
+  "bounds": [-1200, -200, -800, 200],
+  "spawn": [-952, 170],
+  "sources": {
+    "osm": "https://download.bbbike.org/osm/bbbike/Linz/Linz.osm.pbf",
+    "city": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/",
+    "dgm": "https://e-gov.ooe.gv.at/at.gv.ooe.intramapgem/dop/downloads/40101/40101_DGM_tif.zip",
+    "ortho": "https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/"
+  },
+  "sheets": [533649, 533657],
+  "licenses": [
+    "OpenStreetMap ODbL",
+    "3d.linz.at CC BY 4.0",
+    "Land OÖ CC BY 4.0",
+    "basemap.at CC BY 4.0"
+  ],
+  "pois": { "Ars Electronica Center": [-850, 146], "Hauptstraße": [-951, 170] },
+  "heroes": [],
+  "quests": "de.json",
+  "parking": [
+    [-954, 172],
+    [-951, 174],
+    [-949, 172]
+  ],
+  "spawnPoints": { "start": [-952, 170] },
+  "sourceFiles": { "osm": "linz.osm.pbf", "dgm": "terrain.zip" }
+}

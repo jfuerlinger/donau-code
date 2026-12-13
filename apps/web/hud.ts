@@ -37,7 +37,7 @@ export function hud(story: Story) {
       s = story.step,
       [a, b] = story.target,
       d = Math.round(Math.hypot(x - a, z - b));
-    const current = s?.end ? 1 : s?.search ? 2 : 0;
+
     const arrow =
       '<b class="arrow" style="transform:rotate(' +
       (Math.atan2(a - x, z - b) - yaw) +
@@ -51,9 +51,9 @@ export function hud(story: Story) {
             " &nbsp; / &nbsp; " +
             String(story.state.id + 1).padStart(2, "0") +
             "</div><h2>" +
-            q.title +
+            escapeHTML(q.title) +
             "</h2><p>" +
-            s.goal +
+            escapeHTML(s.goal) +
             '</p><div class="target">' +
             goal +
             (q.limit
@@ -76,7 +76,8 @@ export function hud(story: Story) {
       (s && d <= s.radius ? key("F") + text.open : context) +
         "　" +
         key("J") +
-        text.log,
+        text.log +
+        (ride ? "　" + key("M") + text.map : ""),
     );
     if (story.dialog) {
       const choices = s.circuit
@@ -91,7 +92,7 @@ export function hud(story: Story) {
       set(
         "overlay",
         '<section><div class="eyebrow">' +
-          q.title +
+          escapeHTML(q.title) +
           "</div><h2>" +
           escapeHTML(s.line) +
           "</h2>" +
@@ -122,7 +123,7 @@ export function hud(story: Story) {
                   : i !== story.main && !q.side
                     ? "· "
                     : "→ ") +
-                q.title +
+                escapeHTML(q.title) +
                 "　" +
                 q.reward +
                 " €",
