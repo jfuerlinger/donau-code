@@ -7,7 +7,7 @@ Die MIT-Lizenz gilt für den Programmcode. Die aufbereiteten Geodaten unter publ
 | © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL | [BBBike Linz](https://download.bbbike.org/osm/bbbike/Linz/), PBF-Zeitstempel 05.12.2026 UTC. Ausschnitt, Projektion, Klassifizierung, Rundung, Breiten und Ergänzungsbauten |
 | Datenquelle: [3d.linz.at](https://3d.linz.at/), Stadt Linz, CC BY 4.0 | [Stadtmodell 2025](https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/), [Lizenz](https://www.linz.at/stadtentwicklung/linz3d.php). CityGML-Flächen umgerechnet, quantisiert und gekachelt, eigene Materialien |
 | Datenquelle: [3d.linz.at](https://3d.linz.at/), Stadt Linz, CC BY 4.0 | [Nutzungsbedingungen](https://www.linz.at/stadtentwicklung/linz3d.php). Gebäude 2026 einschließlich Dachbilder, abgerufen am 16.12.2026. Dreiecke reprojiziert, zugeordnet und quantisiert. Bildausschnitte neu gepackt und komprimiert in `public/*/photos/`. Quellpfade in den Stadtmanifesten, Prüfsummen in `tools/pipeline/models.lock.json`. |
-| Datenquelle: Land Oberösterreich, [doris.at](https://www.doris.at/), CC BY 4.0 | [DGM](https://www.data.gv.at/datasets/68cfe491-7cdf-4781-a1f1-603cd0738abd), Gemeinde 40101, Katalog 21.08.2026, 0,5 m auf 10 m abgetastet, geglättet und für Brücken und Wasser angepasst |
+| Datenquelle: Land Oberösterreich, [doris.at](https://www.doris.at/), CC BY 4.0 | [DGM](https://www.data.gv.at/datasets/68cfe491-7cdf-4781-a1f1-603cd0738abd), Gemeinde 40101, Katalog 21.08.2026, 0,5 m auf 5 m gemittelt. Relief separat gespeichert, Spieloberfläche geglättet und für Brücken und Wasser angepasst |
 | Datenquelle: [basemap.at](https://basemap.at/), CC BY 4.0 | [Orthofoto](https://basemap.at/orthofoto/), WMTS Stufe 16 am 13.12.2026, reprojiziert, beschnitten und komprimiert. Lokales Flugdatum ungeklärt |
 
 Katalogdaten und Abruf nennen keine einheitlichen Aufnahmezeitpunkte. Ansichten in der Dokumentation enthalten dieselben bearbeiteten Daten. Die österreichischen Quellen sind unabhängig vom OSM-Datensatz über die Links zugänglich.
@@ -29,3 +29,6 @@ Die Dateien in `public/detail/` stammen aus dem [CC0-Bestand von Poly Haven](htt
 | fabric | [Denim Fabric 03](https://polyhaven.com/a/denim_fabric_03) |
 | sunset, reflection | [Belfast Sunset Pure Sky](https://polyhaven.com/a/belfast_sunset_puresky), tonwertangepasste Himmelsaufnahme in zwei Auflösungen |
 | leaves.jpg, alpha.jpg | [Tree Small 02](https://polyhaven.com/a/tree_small_02), Blattfarbe und Transparenzmaske |
+
+
+Die [topografische Karte Linz](https://de-at.topographic-map.com/map-ktwt6/Linz/) ist als Vergleich verlinkt. Ihre [TessaDEM-Daten](https://tessadem.com/) und Kartenbilder sind in dieser Ausgabe nicht enthalten.

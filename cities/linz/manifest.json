@@ -4,6 +4,7 @@
   "origin": [71500, 353000, 250],
   "bbox": [14.275, 48.3, 14.312, 48.325],
   "bounds": [-1600, -1600, 1200, 1300],
+  "extraTerrainSheets": [523672],
   "spawn": [200, -653],
   "modelLayers": {
     "group": "linz-2026",
@@ -18,6 +19,7 @@
     ]
   },
   "sources": {
+    "relief": "https://de-at.topographic-map.com/map-ktwt6/Linz/",
     "osm": "https://download.bbbike.org/osm/bbbike/Linz/Linz.osm.pbf",
     "city": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/",
     "dgm": "https://e-gov.ooe.gv.at/at.gv.ooe.intramapgem/dop/downloads/40101/40101_DGM_tif.zip",

@@ -14,6 +14,7 @@
     ]
   },
   "sources": {
+    "relief": "https://de-at.topographic-map.com/map-ktwt6/Linz/",
     "osm": "https://download.bbbike.org/osm/bbbike/Linz/Linz.osm.pbf",
     "city": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/",
     "dgm": "https://e-gov.ooe.gv.at/at.gv.ooe.intramapgem/dop/downloads/40101/40101_DGM_tif.zip",

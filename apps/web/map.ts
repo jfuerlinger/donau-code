@@ -1,9 +1,15 @@
+import { reliefMap } from "./relief";
 import { canvas, trace, type Land, type Pt } from "../../packages/engine/geo";
 import { get, key, set, ui, btn, sources } from "./hud";
 import type { Story } from "../../packages/gameplay/quests";
 export function atlas(
   land: Land,
-  cfg: { bounds: number[]; pois: Record<string, number[]> },
+  cfg: {
+    id: string;
+    sources: { relief?: string };
+    bounds: number[];
+    pois: Record<string, number[]>;
+  },
   story: Story,
 ) {
   const [l, t, r, b] = cfg.bounds,
@@ -37,6 +43,8 @@ export function atlas(
   frame.append(small.canvas);
   frame.insertAdjacentHTML("beforeend", "<b>N</b>");
   get("hud").append(frame);
+  let relief: Awaited<ReturnType<typeof reliefMap>> | undefined;
+  let request: ReturnType<typeof reliefMap> | undefined;
   let waypoint: Pt | undefined;
   function mark(
     c: CanvasRenderingContext2D,
@@ -61,6 +69,7 @@ export function atlas(
     mini: boolean,
     debug = false,
     blocks: Pt[][] = [],
+    topo = false,
   ) {
     c.save();
     c.fillStyle = "#19192a";
@@ -69,7 +78,13 @@ export function atlas(
     if (mini) c.translate(200, 200);
     c.scale(scale, scale);
     c.translate(mini ? -x : -l, mini ? -z : -t);
-    c.drawImage(debug ? land.image : base.canvas, l, t, w, h);
+    c.drawImage(
+      debug ? land.image : topo && relief ? relief.image : base.canvas,
+      l,
+      t,
+      w,
+      h,
+    );
     if (debug) {
       c.lineWidth = 1.6;
       c.strokeStyle = "#ffe641";
@@ -86,16 +101,35 @@ export function atlas(
         c.fill();
       }
     }
-    const unit = 1 / scale;
+    const unit = mini
+      ? 1 / scale
+      : w / (c.canvas.getBoundingClientRect().width || 500);
+    const labels: [number, number, number][] = [];
     for (const [title, [a, b]] of Object.entries(cfg.pois)) {
-      mark(c, a, b, mini ? 7 : 10 * unit, "#ffb095");
+      mark(c, a, b, mini ? 7 : 3.2 * unit, "#ffb095");
       if (!mini) {
-        c.font = "bold " + 23 * unit + "px sans-serif";
+        c.font = "bold " + 11 * unit + "px sans-serif";
+        c.textBaseline = "middle";
         c.fillStyle = "white";
-        c.lineWidth = 6 * unit;
+        c.lineWidth = 3.4 * unit;
+        c.lineJoin = "round";
         c.strokeStyle = "#17172c";
-        c.strokeText(title, a + 12 * unit, b);
-        c.fillText(title, a + 12 * unit, b);
+        const length = c.measureText(title).width;
+        const placed = [a + 7 * unit, a - 7 * unit - length].find(
+          (left) =>
+            left > l &&
+            left + length < r &&
+            !labels.some(
+              ([start, end, level]) =>
+                Math.abs(level - b) < 14 * unit &&
+                left < end &&
+                left + length > start,
+            ),
+        );
+        if (placed === undefined) continue;
+        labels.push([placed - 4 * unit, placed + length + 4 * unit, b]);
+        c.strokeText(title, placed, b);
+        c.fillText(title, placed, b);
       }
     }
     function dest([a, b]: Pt, color: string) {
@@ -105,17 +139,18 @@ export function atlas(
       c.strokeStyle = color;
       c.moveTo(x, z);
       c.lineTo(a, b);
-      c.lineWidth = 3 * unit;
+      c.lineWidth = (mini ? 3 : 1.75) * unit;
       c.setLineDash([9 * unit, 7 * unit]);
       c.stroke();
       c.setLineDash([]);
-      mark(c, x + (a - x) * k, z + (b - z) * k, 13 * unit, color);
+      mark(c, x + (a - x) * k, z + (b - z) * k, (mini ? 13 : 5) * unit, color);
     }
     if (story.step) dest(story.target, "#55ffd4");
     if (waypoint) dest(waypoint, "#ff709f");
     c.translate(x, z);
     c.rotate(yaw);
-    c.scale(unit, unit);
+    const marker = mini ? unit : unit * 0.44;
+    c.scale(marker, marker);
     trace(c, [
       [0, -21],
       [15, 16],
@@ -134,30 +169,86 @@ export function atlas(
     x: number,
     z: number,
     yaw: number,
-    debug: boolean,
+    mode: string,
     blocks: Pt[][],
   ) {
+    const debug = mode === "KeyB",
+      topo = mode === "KeyT";
     const overlay = get("overlay");
+    overlay.dataset.layer = mode;
     overlay.hidden = false;
     set(
       "overlay",
       '<section class="atlas"><div class="eyebrow">' +
-        (debug ? ui.debug : ui.map) +
+        (debug ? ui.debug : topo ? ui.relief : ui.map) +
         "　 /　" +
         ui.tap +
-        '</div><div id="chart"></div><small>' +
+        '</div><div class="layers">' +
+        btn("KeyM", key("M") + ui.map) +
+        btn("KeyT", key("T") + ui.relief) +
+        btn("KeyB", key("B") + ui.debug) +
+        '</div><div id="chart"></div>' +
+        (topo
+          ? '<div class="reading"><output id="elevation"></output><span>' +
+            ui.contour +
+            '</span></div><div id="scale"></div>'
+          : "") +
+        "<small>" +
         sources +
-        "</small>" +
+        (topo && cfg.sources.relief
+          ? ' · <a target="_blank" rel="noopener" href="' +
+            cfg.sources.relief +
+            '">' +
+            ui.reference +
+            "</a>"
+          : "") +
+        '</small><div class="layers">' +
         btn("delete", ui.remove) +
         btn("close", ui.back) +
-        "</section>",
+        "</div></section>",
     );
     const c = canvas(w, h),
       holder = get("chart");
     holder.replaceChildren(c.canvas);
     let zoom = 1,
       center = [0.5, 0.5];
-    const draw = () => paint(c, x, z, yaw, false, debug, blocks);
+    const draw = () => paint(c, x, z, yaw, false, debug, blocks, topo);
+    function point(e: MouseEvent): Pt {
+      const rect = c.canvas.getBoundingClientRect();
+      return [
+        l + ((e.clientX - rect.x) * w) / rect.width,
+        t + ((e.clientY - rect.y) * h) / rect.height,
+      ];
+    }
+    if (topo) {
+      const readout = get("elevation");
+      const show = (a: number, b: number) => {
+        if (relief)
+          readout.textContent =
+            ui.terrainHeight + " " + Math.round(relief.sample(a, b)) + " m";
+      };
+      c.canvas.onpointermove = (e) => show(...point(e));
+      c.canvas.onpointerleave = () => show(...(waypoint ?? [x, z]));
+      request ??= reliefMap(cfg.id, cfg.bounds, land);
+      request
+        .then((result) => {
+          relief = result;
+          if (!c.canvas.isConnected) return;
+          get("scale").innerHTML =
+            result.min +
+            ' m <i style="background:linear-gradient(to right,' +
+            result.gradient +
+            ')"></i>' +
+            result.max +
+            " m";
+          show(...(waypoint ?? [x, z]));
+          draw();
+        })
+        .catch(() => {
+          request = undefined;
+          readout.textContent = ui.reliefError;
+        });
+    }
     c.canvas.onwheel = (e) => {
       e.preventDefault();
       const rect = c.canvas.getBoundingClientRect();
@@ -170,13 +261,10 @@ export function atlas(
         .map((v) => v * 100 + "%")
         .join(" ");
       c.canvas.style.transform = "scale(" + zoom + ")";
+      draw();
     };
     c.canvas.onclick = (e) => {
-      const rect = c.canvas.getBoundingClientRect();
-      waypoint = [
-        l + ((e.clientX - rect.x) * w) / rect.width,
-        t + ((e.clientY - rect.y) * h) / rect.height,
-      ];
+      waypoint = point(e);
       draw();
     };
     draw();

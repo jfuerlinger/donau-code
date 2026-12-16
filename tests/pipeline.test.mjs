@@ -8,10 +8,10 @@ const read = (k) =>
   JSON.parse(gunzipSync(readFileSync("public/" + region + "/" + k + ".bin")));
 const map = read("map");
 test("Höhenraster vollständig, Straßennetz und Fluss vorhanden", () => {
-  assert.equal(map.heights.length, 291);
+  assert.equal(map.heights.length, 581);
   assert.ok(
     map.heights.every(
-      (row) => row.length === 281 && row.every(Number.isFinite),
+      (row) => row.length === 561 && row.every(Number.isFinite),
     ),
   );
   assert.ok(map.roads.length > 9000 && map.water.length > 0);
@@ -31,7 +31,7 @@ test("Kacheln dekodierbar, Stadtmodell und Ergänzungen", async () => {
 
 test("Testregion Urfahr mit eigener Pipeline-Ausgabe", async () => {
   const input = JSON.parse(gunzipSync(readFileSync("public/urfahr/map.bin")));
-  assert.equal(input.heights.length, 41);
+  assert.equal(input.heights.length, 81);
   assert.ok(input.tiles.length > 0 && input.tiles.length < map.tiles.length);
   for (const key of input.tiles)
     assert.ok(
@@ -81,3 +81,16 @@ for (const city of ["linz", "urfahr"])
       assert.ok(total > (city === "linz" ? 15000 : 900));
     },
   );
+
+test("Das Relief deckt auch das südwestliche Kartenblatt ab", () => {
+  const relief = read("relief");
+  assert.equal(relief.length, map.heights.length);
+  for (const row of relief) {
+    assert.equal(row.length, map.heights[0].length);
+    assert.ok(row.every((n) => Number.isInteger(n) && n > 2300 && n < 3500));
+  }
+  assert.ok(relief[570][10] > 3000);
+  assert.ok(map.heights[570][10] > 50);
+  assert.ok(Math.abs(relief[430][170] / 10 - 259.5) < 1);
+  assert.ok(map.heights[365][138] > 8);
+});

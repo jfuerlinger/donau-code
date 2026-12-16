@@ -305,8 +305,8 @@ function action(code: string) {
     }
     return;
   }
-  if (!story.dialog && ["KeyM", "KeyB"].includes(code)) {
-    if (menu === "map") closeMenu();
+  if (!story.dialog && ["KeyM", "KeyB", "KeyT"].includes(code)) {
+    if (menu === "map" && display.overlay.dataset.layer === code) closeMenu();
     else {
       stop();
       menu = "map";
@@ -314,7 +314,7 @@ function action(code: string) {
         x,
         z,
         yaw,
-        code === "KeyB",
+        code,
         [...tiles.loaded.values()].flatMap((t) => t.blocks).concat(extra),
       );
     }
@@ -880,6 +880,7 @@ renderer.setAnimationLoop(() => {
   if (!document.body.dataset.ready) {
     document.body.dataset.ready = "true";
     document.body.dataset.detail = "base";
+    if (check === "relief") action("KeyT");
     if (params.get("quality") !== "base")
       requestAnimationFrame(() => setTimeout(enhance, 750));
     document.body.dataset.at = String(Math.round(performance.now() - start));

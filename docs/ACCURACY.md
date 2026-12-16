@@ -4,7 +4,7 @@ Die Karte nutzt MGI / Austria GK Central (EPSG 31255), X nach Osten, Z nach Süd
 
 - OSM-Stützpunkte der Straßen und CityGML-Polygone behalten beim Runden auf Dezimeter rechnerisch höchstens 7,1 cm horizontalen Rundungsfehler. Projektion, Aktualität, Aufnahmefehler und abweichende Datensätze sind darin nicht enthalten. Die 2-m-Grenze ist für die gesamte Szene nicht nachgewiesen.
 - Das 2025 als LoD2 angebotene Modell enthält auch lod3MultiSurface. Außenringe von Wänden und Dächern werden trianguliert. Löcher, Glasdetails und Materialien werden vereinfacht. Die Grundansicht enthält keine Originalfotos. OSM-Lückenfüller nutzen gemeldete Höhe, Geschosszahl oder einen Vorgabewert.
-- Höhen aus geglättetem 10-m-Raster. Gewässer und Brückenauffahrten modelliert, gemeinsame Fahrfläche ohne Unterführungen. Brückenhöhen, Straßenbreiten, Markierung und Fassaden sind Näherungen. Die Kartentextur liefert keine zusätzlichen Höhenmessungen.
+- Höhen aus geglättetem 5-m-Raster. Gewässer und Brückenauffahrten modelliert, gemeinsame Fahrfläche ohne Unterführungen. Brückenhöhen, Straßenbreiten, Markierung und Fassaden sind Näherungen. Die Kartentextur liefert keine zusätzlichen Höhenmessungen.
 - Die Orthofotoebene wird über die vier projizierten Ecken entzerrt. Unterschiede zwischen Bebauungsständen, Vegetation, Bildversatz auf Dächern und Rasterung sind zu erwarten.
 
 ## Straßerau
@@ -19,7 +19,7 @@ Der große Ausschnitt umfasst 2 800 × 2 900 m. Der Import ergibt 10 968 CityGML
 
 Die Testfahrt in Chrome steuerte vom Bürovorplatz am Stadion zum Hauptplatz, wendete dort und erreichte über die Nibelungenbrücke Urfahr. Der Test sendet Gamepad-Eingaben und kontrolliert die Bodenhöhe. Er prüft einen Weg. Die Dialogprüfung versetzt Alex jeweils ans Ziel. Sie prüft nicht alle Anfahrtswege, keine vollständige Kampagne in Echtzeit und keinen physischen Controller.
 
-Die Wiederholung mit dem lokalen Produktionsbuild durchlief 46 Wegpunkte inklusive Start. Die beobachteten Y-Werte lagen zwischen 3,91 und 11,62 m über dem lokalen Nullniveau. Das prüft die Spielphysik auf dieser Strecke und ist keine Höhenvermessung.
+Die frühere Wiederholung mit dem 10-m-Raster durchlief 46 Wegpunkte inklusive Start. Die beobachteten Y-Werte lagen zwischen 3,91 und 11,62 m über dem lokalen Nullniveau. Das prüft die Spielphysik auf dieser Strecke und ist keine Höhenvermessung.
 
 ## Nachgeladene Oberflächen
 
@@ -46,3 +46,11 @@ Die Pipeline transformiert die erdfesten Koordinaten (EPSG 4978) nach EPSG 31255
 Im großen Ausschnitt liegen 70 638 zugeordnete Flächen in 142 Kacheln vor. Davon sind 17 281 Wandflächen und 53 357 Dachflächen. Von 8 956 Modellobjekten mit Bildmaterial haben 764 mindestens ein Wandbild und 8 745 mindestens ein Dachbild. Die Gruppen überschneiden sich. Ein Haus kann aus mehreren Modellobjekten bestehen. Ein Bild kann auch ein im Stadtmodell verwendetes Material sein. Aufnahmejahr, Farbe und aktueller Geschäftsbesatz sind ungesichert. Einzelne Schilder sind im Bildmaterial erkennbar. An schwierigen Ecken, auf unterschnittenen Flächen und an der Grenze zu künstlich gestalteten Wänden sind Nähte möglich.
 
 Am Stadion ist der äußere Dachring rund 140 × 101 m groß. Die innere Kante steigt von rund 26 auf 27,4 m über dem lokalen Nullniveau an. Die äußeren Büroflügel reichen in Gebäudelängsrichtung von etwa −43 bis +45 m. Beide Modelle verwenden vereinfachte Konturen aus Blatt 5336501. Tragwerk, Lamellen und Fensteraufteilung sind gestaltet.
+
+## Gelände und Höhenanzeige
+
+Das Linzer Raster hat 561 × 581 Stützpunkte, Urfahr 81 × 81. Ein zusätzliches DGM-Blatt G-T5236-72 schließt im Südwesten eine Lücke von 100 × 300 m. Dort lag vorher der Vorgabewert von 250 m. Nach der Korrektur steigt die Spielfläche lokal um bis zu 64,71 m. Bei unvollständiger Abdeckung bricht der Import ab.
+
+Die Höhenkarte zeigt die gemittelten Geländehöhen von rund 243 bis 317 m im Spielgebiet. Die Anzeige interpoliert zwischen den Stützpunkten und rundet auf Meter. Das Relief verwendet Farben, Schummerung und Höhenlinien im Abstand von 5 m. Die Farblegende wird je Region berechnet. An Brücken, Wasserflächen und unter Gebäuden ist die Anzeige kein verlässliches Maß für die Fahrbahn, die Wassertiefe oder den Stockwerksboden.
+
+Die Spieloberfläche ist geglättet. Tief liegende Landflächen werden vor der Uferglättung auf mindestens 250 m begrenzt, Gewässer auf 248 m gesetzt und Brückenkorridore auf mindestens 261 m angehoben. Die Modelle für Büro und Stadion ändern die Gehfläche zusätzlich. Bei der Testfahrt mit dem neuen Raster in Chrome wurden alle 46 Wegpunkte vom Stadion über Hauptplatz und Nibelungenbrücke nach Urfahr erreicht. Die Höhe lag zwischen 3,93 und 12,10 m über dem lokalen Nullniveau.

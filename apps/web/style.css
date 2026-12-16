@@ -458,3 +458,48 @@ a {
 #overlay:not([hidden]) {
   z-index: 2;
 }
+.layers,
+.reading,
+#scale {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.layers button {
+  padding: 8px 10px;
+  text-align: center;
+}
+[data-layer="KeyT"] .atlas [data-key="KeyT"],
+[data-layer="KeyB"] .atlas [data-key="KeyB"],
+[data-layer="KeyM"] .atlas [data-key="KeyM"] {
+  background: #47ecbf20;
+  color: var(--mint);
+  border-color: #47ecbf87;
+}
+.atlas #chart canvas {
+  width: min(82vw, 62vh);
+}
+.atlas small {
+  font-size: 10px;
+  display: block;
+  margin: 7px 0;
+}
+.reading {
+  margin-top: 8px;
+  justify-content: space-between;
+  font-size: 12px;
+}
+#elevation {
+  font-weight: 750;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+#scale {
+  font-size: 10px;
+  margin: 6px 0;
+}
+#scale i {
+  height: 6px;
+  border-radius: 4px;
+  flex: 1;
+}

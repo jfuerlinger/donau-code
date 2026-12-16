@@ -52,3 +52,9 @@
 - Im Spiel startet weiterhin die CityGML-Hülle von 2025. Die nächste Ansicht ersetzt passende einzelne Flächen durch die vermessenen Dreiecke mit lokalen WebP-Bildausschnitten. Freistehende Dekorationen entfallen vor diesen Fassaden. Grundrisse, Kollisionen und die vereinfachte Fernansicht bleiben gleich.
 - Maximal zwei Kacheln laden gleichzeitig nach, bis 380 m Abstand zur Kachelmitte. Ab 510 m werden Fotos und zusätzliche Geometrie freigegeben. Die Bilder sind auf höchstens 3072 Pixel Kantenlänge pro Kachel begrenzt. Wandbilder erhalten mehr Platz als Dächer.
 - Die beiden begehbaren Modelle bleiben ausgespart. Die neue Dachkontur am Stadion und die gestaffelten Büroflügel folgen den lokalen Koordinaten der Linzer Modellflächen. Die eigenen Materialien vermeiden Stadionwerbung. Der Aufgang und das Foyer bleiben zugänglich.
+
+## Höhenkarte
+
+- Die [Vergleichskarte für Linz](https://de-at.topographic-map.com/map-ktwt6/Linz/) nennt [TessaDEM](https://tessadem.com/) als Höhenquelle. Das 30-m-Modell verwendet EGM96. Der Anbieter verlangt einen Schlüssel für die [API](https://tessadem.com/elevation-api/) oder eine gesonderte Anfrage für Rohdaten. Ohne Zugang bleibt die Karte als externer Vergleich verlinkt. Es werden keine fremden Kartenbilder ausgeliefert.
+- Das Spiel verwendet das 0,5-m-Geländemodell des Landes OÖ. Je 5 m wird ein gemittelter Wert gespeichert. Das Geländegitter und die Höhe für die Bewegung haben dieselbe Diagonale in jeder Zelle. Für die Abfrage auf der Karte liegt eine separate Datei mit den Werten vor den Spielanpassungen bereit. Sie lädt erst beim Öffnen.
+- Der Testfahrer nutzt bei einer Panne die reguläre Reparaturtaste am Gamepad. Der vorherige Lauf blieb nach einem Verkehrsunfall stehen. Weder Kollisionsprüfung noch Schaden werden für die Fahrt abgeschaltet.

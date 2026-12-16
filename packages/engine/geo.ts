@@ -48,10 +48,16 @@ export function trace(c: CanvasRenderingContext2D, p: Pt[]) {
 export async function landscape(cfg: { id: string; bounds: number[] }) {
   const data = await load<Data>("/" + cfg.id + "/map.bin"),
     [l, t, r, b] = cfg.bounds;
+  const cols = data.heights[0].length - 1,
+    rows = data.heights.length - 1;
   const height = (x: number, z: number) => {
     const h = data.heights,
-      u = T.MathUtils.clamp((x - l) / 10, 0, h[0].length - 1.0001),
-      v = T.MathUtils.clamp((z - t) / 10, 0, h.length - 1.0001);
+      u = T.MathUtils.clamp(
+        ((x - l) * cols) / (r - l),
+        0,
+        h[0].length - 1.0001,
+      ),
+      v = T.MathUtils.clamp(((z - t) * rows) / (b - t), 0, h.length - 1.0001);
     const i = Math.floor(u),
       j = Math.floor(v),
       a = u - i,
@@ -62,7 +68,7 @@ export async function landscape(cfg: { id: string; bounds: number[] }) {
           (1 - d) * h[j][i + 1] +
           (1 - a) * h[j + 1][i];
   };
-  const plane = new T.PlaneGeometry(r - l, b - t, (r - l) / 10, (b - t) / 10);
+  const plane = new T.PlaneGeometry(r - l, b - t, cols, rows);
   plane.rotateX(-Math.PI / 2);
   plane.translate((l + r) / 2, 0, (b + t) / 2);
   data.heights.flat().forEach((v, i) => plane.attributes.position.setY(i, v));

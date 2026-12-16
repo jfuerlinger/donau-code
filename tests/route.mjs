@@ -33,7 +33,12 @@ try {
       state.index = i;
       state.minY = Math.min(state.minY, y);
       state.maxY = Math.max(state.maxY, y);
-      return [{ buttons: [], axes: [steering, -accel, 0, 0] }];
+      // Use the ordinary gamepad repair action after a breakdown in traffic.
+      const stalled =
+        document.querySelector("#speed .health b")?.textContent === "0%";
+      const buttons = [];
+      if (stalled) buttons[14] = { pressed: true, value: 1 };
+      return [{ buttons, axes: [steering, stalled ? 0 : -accel, 0, 0] }];
     };
   }, path);
   await page.waitForFunction((n) => window.routeState.index >= n, path.length, {

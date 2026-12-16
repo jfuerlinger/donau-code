@@ -78,3 +78,27 @@ test("Mit fehlender Fototextur einsteigen, fahren und aussteigen", async ({
   await page.keyboard.press("e");
   await expect.poll(async () => (await position())[3]).toBe(0);
 });
+
+test("Höhenkarte zeigt Geländehöhe, Vergleichslink und Kartenwechsel", async ({
+  page,
+}) => {
+  test.setTimeout(80000);
+  await page.goto("/?quality=base");
+  await page.waitForSelector("body[data-ready]", { timeout: 40000 });
+  await page.keyboard.press("t");
+  await expect(page.locator("#elevation")).toHaveText(/Gelände 25\d m/, {
+    timeout: 15000,
+  });
+  await expect(page.locator(".atlas a").last()).toHaveAttribute(
+    "href",
+    "https://de-at.topographic-map.com/map-ktwt6/Linz/",
+  );
+  const chart = page.locator("#chart canvas");
+  const box = (await chart.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.02, box.y + box.height * 0.98);
+  await expect(page.locator("#elevation")).toHaveText(/Gelände 3\d\d m/);
+  await page.locator('.layers [data-key="KeyM"]').click();
+  await expect(page.locator("#elevation")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#overlay")).toBeHidden();
+});

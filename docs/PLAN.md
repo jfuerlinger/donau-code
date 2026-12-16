@@ -20,3 +20,7 @@ Verkehrsautos und eigene Fahrzeuge zugänglich machen, Fahrzeugruf und Bedienhin
 ## M12 · Gebäude aus 3d.linz.at
 
 Die 2026er Gebäudeebenen der Stadt auswerten. Geometrie, Bildzuordnung und Maßstab im Spielgebiet prüfen, lokale Kacheln für die Detailansicht erstellen. Vorhandene Spielzugänge und schnelle Grundansicht erhalten. Quellen, Abdeckung und Grenzen dokumentieren. Browserbilder und Tests vor Veröffentlichung kontrollieren.
+
+## M13 · Höhenkarte Linz
+
+Höhenquelle und Nutzungsrechte der verlinkten Karte prüfen. Das Geländeraster verfeinern, ein schattiertes Relief mit Höhenlinien und Abfrage am Kartenpunkt bereitstellen und die Vergleichskarte verknüpfen. Höhen an Ufern, Brücken und Spielzugängen sowie die Fahrt nach Urfahr prüfen.

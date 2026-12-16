@@ -1,6 +1,6 @@
 from sources import *
-import numpy as np, rasterio, shapely as s, pyproj, gzip
-from scipy.ndimage import gaussian_filter
+import numpy as np, shapely as s, pyproj, gzip
+from elevation import terrain_grid
 from lxml import etree
 from PIL import Image
 from collections import defaultdict
@@ -22,48 +22,7 @@ def pack(file, obj):
 
 
 def terrain():
-    x, z = np.meshgrid(np.arange(l, r + 1, 10), np.arange(t, b + 1, 10))
-    h = np.zeros_like(x, float)
-    for n in cfg["sheets"]:
-        with rasterio.open(
-            "zip://raw/"
-            + cfg["sourceFiles"]["dgm"]
-            + "!G-T"
-            + str(n)[:4]
-            + "-"
-            + str(n)[4:]
-            + ".tif"
-        ) as f:
-            a, d, c, e = f.bounds
-            mask = (x + ox >= a) & (x + ox < c) & (oy - z >= d) & (oy - z < e)
-            arr = f.read(1)
-            h[mask] = (
-                arr[
-                    np.rint((e - oy + z[mask] - 0.25) * 2).astype(int),
-                    np.rint((x[mask] + ox - a - 0.25) * 2).astype(int),
-                ]
-                - base
-            )
-    print(
-        "DGM",
-        np.percentile(h, [0, 5, 50, 95, 100]),
-        h.min(),
-        h.max(),
-
-    )
-    h = gaussian_filter(h.clip(-2, 180), 1)
-    for p in data["water"]:
-        mask = s.contains_xy(s.Polygon(p), x, z)
-        h[mask] = -2
-    for w, bridge, p in data["roads"]:
-        if not bridge:
-            continue
-        line = s.LineString(p)
-        if line.length < 15:
-            continue
-        mask = s.contains_xy(line.buffer(w / 2 + 9), x, z)
-        h[mask] = np.maximum(h[mask], 11)
-    data["heights"] = np.round(gaussian_filter(h, 0.6), 2).tolist()
+    pack(out / "relief.bin", terrain_grid(cfg, data))
     mosaic = Image.new("RGB", (256 * (x1 - x0 + 1), 256 * (y1 - y0 + 1)))
     for i in range(x0, x1 + 1):
         for j in range(y0, y1 + 1):

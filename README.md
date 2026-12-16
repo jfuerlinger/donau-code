@@ -16,6 +16,10 @@ Die Detailansicht zeigt Linz nach einem Schauer. Pfützen spiegeln die Umgebung.
 
 ![Hauptplatz mit Aufnahmen der Linzer Fassaden](docs/images/hauptplatz.jpg)
 
+[Höhenkarte öffnen](https://donau-code.vercel.app/?view=relief) oder im Spiel **T** drücken. Die Maus zeigt die Geländehöhe. Mit dem Mausrad zoomst du, ein Klick setzt einen Wegpunkt. Die verlinkte [Vergleichskarte](https://de-at.topographic-map.com/map-ktwt6/Linz/) verwendet TessaDEM. Das Spiel berechnet Gelände und Höhenlinien aus dem Landesmodell von Oberösterreich.
+
+![Höhenkarte von Linz mit Donau und Höhenlinien](docs/images/hoehenkarte.jpg)
+
 ## Spielen
 
 Du startest auf dem Bürovorplatz. Drücke **E**, fahre mit **W** los und lenke mit **A/D**. Die türkise Linie zeigt die Richtung zum Ziel. Beim ersten Auftrag bleiben vier Minuten. Drücke am Ziel **F**. Nach einem Fehlschlag beginnt ein neuer Versuch.
@@ -43,6 +47,7 @@ Der Zustand sinkt bei stärkeren Kollisionen. Mit Schäden wirst du langsamer, S
 | 1–4 oder Klick | Antworten, Schalter umlegen und prüfen |
 | J | Auftragslog |
 | M | Karte, Klick setzt Wegpunkt, Mausrad zoomt |
+| T | Höhenkarte und Geländehöhe am Mauszeiger |
 | B | Orthofoto, Straßenachsen gelb und nahe Gebäudeumrisse türkis |
 | P / Esc | Pause, speichern, Credits oder zum Vorplatz zurückkehren |
 | V | Musik und Geräusche schalten |
@@ -98,6 +103,8 @@ raw/env/Scripts/python.exe tools/pipeline/run.py urfahr
 Unter macOS und Linux funktioniert derselbe Ablauf mit python3.12 und raw/env/bin/python. Die Pipeline lädt offene Quellen in raw, liest CityGML, GeoTIFF, OSM-PBF und WMTS, projiziert nach EPSG 31255 und legt die Ergebnisse in public je Stadt ab. Node komprimiert die Vertexdaten mit Meshopt und Basis Universal erzeugt die Fenstertextur. Die Pipeline benötigt keinen API-Schlüssel.
 
 Für die Gebäude lädt sie zusätzlich rund 610 MB 3D Tiles in den lokalen Cache. Die Zuordnung läuft nach der Meshopt-Kompression. Bei vorhandenen Grundkacheln genügt `raw/env/bin/python tools/pipeline/photos.py` (Windows `raw/env/Scripts/python.exe`). Die Variable `CITY` wählt die Region, Standard ist linz. Die Datei `photos/index.json` nennt pro Kachel Objektzahl, Flächenzahl und Anzahl der Wandflächen. `STRICT_SOURCES` prüft auch `models.lock.json`.
+
+Für ein eigenes, lizenziertes Höhenraster kann das Stadtmanifest optional `"elevation": {"file":"linz.tif"}` enthalten. Die Pipeline liest dann `raw/linz.tif` mit Höhen in Metern und Georeferenzierung. Das Raster muss alle Spielgrenzen abdecken. Vor der Veröffentlichung sind Höhenbezug, Lizenz und Attribution der Ersatzquelle zu prüfen. Die Projektion korrigiert keinen vertikalen Bezugsunterschied.
 
 Die URLs des OSM-Extrakts, des Geländes und des Orthofotos können neuere Daten liefern. Die SHA-256-Liste in tools/pipeline/sources.lock.json erkennt Abweichungen. Für einen strikten Abgleich vor dem Import `$env:STRICT_SOURCES = "1"` setzen. Eine identische Neugenerierung erfordert dieselben Eingabedateien. Die Rohdaten gehören nicht ins Repository.
 
