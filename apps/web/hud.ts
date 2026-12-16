@@ -60,24 +60,29 @@ export function hud(story: Story) {
               ? "　◷ " + Math.ceil(q.limit - story.state.elapsed) + " s"
               : "") +
             (s.fragile
-              ? "　" + text.damage + " " + story.state.damage + "%"
+              ? "　" + text.notebook + " " + story.state.damage + "%"
               : "") +
             "</div>"
         : text.done,
     );
     set("toast", story.timer > 0 ? story.message : "");
-    const context = ride
-      ? key("E") + text.exit
-      : near >= 0
-        ? key("E") + text.vehicles[near]
+    const interact = ride
+      ? text.exit
+      : near
+        ? (near === 1 ? text.enter : text.mount) +
+          " · " +
+          text.vehicles[near - 1]
         : "";
     set(
       "prompt",
-      (s && d <= s.radius ? key("F") + text.open : context) +
-        "　" +
-        key("J") +
-        text.log +
-        (ride ? "　" + key("M") + text.map : ""),
+      [
+        s && d <= s.radius ? btn("KeyF", key("F") + text.open) : "",
+        interact ? btn("KeyE", key("E") + interact) : "",
+        !ride
+          ? btn("KeyG", key("G") + text.garage)
+          : btn("KeyM", key("M") + text.map),
+        btn("KeyJ", key("J") + text.log),
+      ].join(""),
     );
     if (story.dialog) {
       const choices = s.circuit

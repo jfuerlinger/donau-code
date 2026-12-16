@@ -53,20 +53,38 @@ export async function physics() {
     for (const tile of loaded.values()) tile.blocks.forEach(add);
     extra.forEach(add);
   }
+  let current = 0;
   function move(
     x: number,
     z: number,
     dx: number,
     dz: number,
     dt: number,
-    car: boolean,
+    ride: number,
+    yaw: number,
   ) {
-    shape.setRadius(car ? 1 : 0.34);
+    if (current !== ride) {
+      current = ride;
+      shape.setShape(
+        ride === 1
+          ? new R.RoundCuboid(0.79, 0.33, 1.98, 0.15)
+          : ride === 0
+            ? new R.Ball(0.34)
+            : new R.RoundCuboid(0.21, 0.32, ride === 2 ? 0.5 : 0.84, 0.12),
+      );
+    }
+    const half = -yaw * 0.5;
+    body.setRotation(
+      { x: 0, y: Math.sin(half), z: 0, w: Math.cos(half) },
+      true,
+    );
     body.setTranslation({ x, y: 0, z }, true);
     body.setLinvel({ x: dx, y: 0, z: dz }, true);
     world.timestep = Math.max(0.001, dt);
     world.step();
-    return body.translation();
+    const pos = body.translation(),
+      after = body.linvel();
+    return { x: pos.x, z: pos.z, lossX: dx - after.x, lossZ: dz - after.z };
   }
   function behind(x: number, z: number, dx: number, dz: number, n: number) {
     const hit = world.castRay(

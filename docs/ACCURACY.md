@@ -34,3 +34,7 @@ Die Spiegelung rechnet mit einer Ebene auf Fahrbahnhöhe unter der Figur. An Ste
 Geschossteilung, Erker, Balkone, Schaufenster, Vordächer, Farben und Fensterläden sind prozedural gestaltet. Türen und kleine Eingangsstufen an gewöhnlichen Häusern sind Kulissen. Die Kollisionsgrenze bleibt am Grundriss. An stark geneigten Straßen oder bei verschachtelten Gebäudeteilen können sich Aufbauten überlagern. Kleine oder hoch liegende Wandstücke behalten die einfachere Darstellung.
 
 Am Stadion sind sechs Läufe mit je 14 Stufen, 17,25 cm Steigung und 27,5 cm Auftritt sowie fünf Podeste von je 1,28 m modelliert. Durch die Sitzreihen führen 27 weitere Stufen zum Spielfeld. Maße, Geländer, Sitzschalen und die Nummer des Eingangs sind Entwurfsentscheidungen. Die Animation nähert die Beinbewegung an. Die Füße werden nicht einzeln auf jeder Stufe fixiert.
+
+## Fahrverhalten
+
+Die Schadenswerte sind für das Spiel abgestimmt. Das Modell vereinfacht Kollisionen mit anderen Fahrzeugen über Abstände und Annäherungsgeschwindigkeit. Es simuliert weder einzelne Fahrwerksteile noch eine physikalisch exakte Verformung. Die Kollisionshülle behält auch bei Dellen ihre ursprüngliche Größe. Fahrende Verkehrsautos folgen weiter ihren Straßenlinien, bis Alex einsteigt. Straßenbahnen bleiben Kulisse.

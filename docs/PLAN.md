@@ -12,3 +12,7 @@ Jeden Stand lokal bauen, im Browser spielen, Bild prüfen, getrennt committen un
 7. Zweite Region aus Konfiguration erzeugen, Leistung messen, Browser und Strecke prüfen, Dokumentation und Release v1.0.0.
 
 Abnahme anhand von Browserprotokollen, Screenshots, Pipeline- und Logiktests, GitHub Actions und Live-URL. Fehlende Messungen und Schätzungen explizit ausweisen.
+
+## M11 · Fahrzeuge und Schäden
+
+Verkehrsautos und eigene Fahrzeuge zugänglich machen, Fahrzeugruf und Bedienhinweise ergänzen. Aufprall, sichtbare Verformung, Fahrleistung, Reparatur und Spielstand als zusammenhängenden Ablauf prüfen. Danach Browserfahrt und Veröffentlichung.

@@ -22,19 +22,31 @@ Du startest auf dem Bürovorplatz. Drücke **E**, fahre mit **W** los und lenke 
 
 Acht Hauptaufträge und drei Nebenaufträge führen durch die Stadt. Das Finale fragt nach deiner früheren Entscheidung. Im Log kannst du zum aktuellen Hauptauftrag zurückkehren. Ein Auftragswechsel setzt den verlassenen Auftrag zurück. Auto, E-Scooter und Fahrrad stehen am Vorplatz. Der blaue Aufgang beim Stadion führt bis zur Tribüne. Beim Büro geht es unter dem Vordach durch das Foyer zu den Schreibtischen.
 
+## Fahrzeuge
+
+Auch Autos im Verkehr halten an, wenn du zu Fuß nahe genug kommst. Drücke **E**, klicke auf **Einsteigen** oder direkt auf ein Fahrzeug in Reichweite. Mit **G** kannst du dir an einer freien Stelle ein eigenes Fahrzeug rufen. Wähle **1** für Auto, **2** für E-Scooter oder **3** für Fahrrad.
+
+| Verkehrsauto übernehmen | Frontschaden nach einem Aufprall |
+|---|---|
+| ![Einsteigen am Straßenrand](docs/images/einstieg.jpg) | ![Zustand und getroffene Zone im Cockpit](docs/images/schaden.jpg) |
+
+Der Zustand sinkt bei stärkeren Kollisionen. Mit Schäden wirst du langsamer, Seitentreffer beeinträchtigen die Lenkung. Bei 0 % Zustand bleibst du liegen. Halte im Stand im Fahrzeug oder daneben **R** für eine kostenlose Reparatur. Fahrzeugruf und Neuladen behalten Schäden bei. Über die Rückkehr zum Vorplatz im Pausemenü setzt du die Fahrzeuge zurück.
+
 | Eingabe | Funktion |
 |---|---|
 | W / S, A / D oder Pfeile | Vorwärts, rückwärts, drehen und lenken |
 | Shift, Leertaste | Laufen, springen oder Fahrzeug abbremsen |
 | Klick und Mausbewegung | Kamera führen, mit Esc Maus freigeben |
 | E / F | Ein- und aussteigen / am Ziel interagieren |
+| G, dann 1–3 | Fahrzeug rufen und direkt losfahren |
+| H / R halten | Hupe bzw. Klingel / im Stand reparieren |
 | 1–4 oder Klick | Antworten, Schalter umlegen und prüfen |
 | J | Auftragslog |
 | M | Karte, Klick setzt Wegpunkt, Mausrad zoomt |
 | B | Orthofoto, Straßenachsen gelb und nahe Gebäudeumrisse türkis |
 | P / Esc | Pause, speichern, Credits oder zum Vorplatz zurückkehren |
 | V | Musik und Geräusche schalten |
-| Gamepad | Links bewegen, rechts schauen, A springen, RB laufen, Y einsteigen, X reden, LB Log, Ansicht Karte, Menü Pause. Im Dialog A/B/X/Y für 1–4 |
+| Gamepad | Links bewegen und lenken, rechts schauen, RT/LT Gas und Retour, A springen oder bremsen, Steuerkreuz rechts Fahrzeug rufen, links halten zum Reparieren, RB laufen, Y einsteigen, X reden, LB Log, Ansicht Karte, Menü Pause. Im Dialog A/B/X/Y für 1–4 |
 
 Ton startet nach einer Eingabe. Der Browser speichert lokal je Region. Die Karte zeigt die Luftlinie. Security reagiert auf Stress. Die Welt ist stilisiert, die Firmen und Personen im Spiel sind erfunden.
 
@@ -64,11 +76,12 @@ npx playwright install chromium
 npm run smoke
 ~~~
 
-Zwei zusätzliche Prüfungen verwenden installiertes Chrome und einen laufenden Vite-Server auf Port 5173. Die erste setzt Alex an die Dialogziele. Die zweite fährt mit virtuellen Steuereingaben vom Stadion über den Hauptplatz nach Urfahr. Timing und Rechnerleistung können die Fahrt beeinflussen.
+Drei zusätzliche Prüfungen verwenden installiertes Chrome und einen laufenden Vite-Server auf Port 5173. Die erste setzt Alex an die Dialogziele. Die zweite fährt mit virtuellen Steuereingaben vom Stadion über den Hauptplatz nach Urfahr. Die dritte testet alle drei Fahrzeugtypen, Aufprall, Speichern und Reparieren in einem isolierten Browserprofil. Timing und Rechnerleistung können die Fahrt beeinflussen.
 
 ~~~powershell
 node tests/dialogs.mjs
 node tests/route.mjs
+node tests/drive.mjs
 ~~~
 
 ## Daten-Pipeline

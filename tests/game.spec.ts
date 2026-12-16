@@ -34,7 +34,8 @@ test("Die Stadt startet vor den Fototexturen und bleibt beim Wechsel spielbar", 
     timeout: 65000,
   });
   await expect(body).toHaveAttribute("data-pos", /,1$/);
-  await page.keyboard.press("e");
+  // A filtered canvas must not cover the interaction controls after the upgrade.
+  await page.locator('#prompt [data-key="KeyE"]').click({ timeout: 15000 });
   await expect(body).toHaveAttribute("data-pos", /,0$/, { timeout: 15000 });
   await page.screenshot({ path: "test-results/game.jpg" });
   expect(errors).toEqual([]);

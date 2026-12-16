@@ -78,6 +78,15 @@ export function synth() {
   return {
     start,
     note,
+    horn(kind: number) {
+      if (kind === 1) {
+        note(370, 0.37, 0.45, "sawtooth");
+        note(466, 0.31, 0.48, "triangle");
+      } else {
+        note(1380, 0.6, 0.54);
+        note(2070, 0.3, 0.38);
+      }
+    },
     update,
     toggle() {
       start();

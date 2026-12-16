@@ -20,6 +20,14 @@ const data = await scripts["../../cities/" + cfg.id + "/" + cfg.quests]();
 import { heroes } from "../../cities/linz/heroes";
 import { Story } from "../../packages/gameplay/quests";
 
+import { garage } from "./garage";
+import {
+  condition,
+  damage,
+  performanceFor,
+  vehicleKind,
+} from "../../packages/gameplay/vehicles";
+import { dashboard } from "./dashboard";
 import { activity } from "../../packages/engine/ambient";
 import { bridges } from "../../cities/linz/bridges";
 import { synth } from "../../packages/gameplay/audio";
@@ -95,6 +103,21 @@ const fleet = parking.map(([a, b], i) => {
   m.rotation.y = -yaw;
   return m;
 });
+const motor = garage(
+  root,
+  fleet,
+  crowd,
+  land,
+  phys,
+  cfg.bounds,
+  hero?.onStairs,
+);
+let active = -1,
+  repair = 0,
+  repairTarget = -1,
+  crashDelay = 0,
+  padBrake = false,
+  padRepair = false;
 const slot = "donau-1-" + cfg.id;
 let hour = 18.4,
   autosave = 0;
@@ -106,6 +129,8 @@ function save() {
         x,
         z,
         ride,
+        active,
+        vehicles: motor.snapshot(),
         yaw,
         hour,
         stress,
@@ -132,7 +157,10 @@ try {
     x = saved.x;
     z = saved.z;
     yaw = saved.yaw;
-    ride = saved.ride;
+    motor.restore(saved.vehicles);
+    active = Number.isInteger(saved.active) ? saved.active : saved.ride - 1;
+    if (!motor.model(active) || !motor.parked(active)) active = -1;
+    ride = vehicleKind(active);
     stress = saved.stress;
     hour = saved.hour;
     story.state = saved.story;
@@ -144,7 +172,6 @@ try {
   }
 } catch {}
 if (!check) onpagehide = () => save();
-const shadows = fleet.map((_, i) => shadow(root, i === 0 ? 4.7 : 1.8));
 tiles.update(x, z);
 await Promise.all([...tiles.pending.values()].slice(0, 4));
 let menu = "",
@@ -166,16 +193,51 @@ function stop() {
 }
 const keys = new Set<string>();
 function nearby() {
-  let best = 4,
-    index = -1;
-  fleet.forEach((m, i) => {
-    const d = Math.hypot(m.position.x - x, m.position.z - z);
-    if (d < best) {
-      best = d;
-      index = i;
-    }
-  });
-  return index;
+  return motor.nearby(x, z);
+}
+function enter(i: number) {
+  const v = motor.model(i);
+  if (!v) return;
+  motor.claim(i);
+  active = i;
+  ride = vehicleKind(active);
+  x = v.position.x;
+  z = v.position.z;
+  yaw = -v.rotation.y;
+  orbit = speed = jump = gravity = repair = crashDelay = 0;
+  pitch = 0.195;
+  sound.note(ride === 1 ? 116 : 580, 0.4, 0.24, "triangle");
+}
+function chooseVehicle() {
+  stop();
+  menu = "garage";
+  display.overlay.hidden = false;
+  set(
+    "overlay",
+    "<section><div class='eyebrow'>" +
+      ui.title +
+      "</div><h2>" +
+      ui.garage +
+      "</h2><p>" +
+      ui.dispatch +
+      "</p>" +
+      fleet
+        .map((_, i) =>
+          btn(
+            "Digit" + (i + 1),
+            key(String(i + 1)) +
+              ui.vehicles[i] +
+              " · " +
+              ui.condition +
+              " " +
+              (100 - damage(motor.states[i])) +
+              " %",
+          ),
+        )
+        .join("") +
+      btn("close", ui.back) +
+      "</section>",
+  );
 }
 function pause() {
   stop();
@@ -210,6 +272,8 @@ function pause() {
       key("J") +
       ui.log +
       "</p><p>" +
+      ui.vehicleHelp +
+      "</p><p>" +
       ui.gamepad +
       "</p>" +
       btn("close", ui.continue) +
@@ -224,6 +288,16 @@ function pause() {
 }
 function action(code: string) {
   sound.start();
+  if (menu === "garage" && !story.dialog) {
+    if (["Escape", "close", "KeyG", "KeyP"].includes(code)) closeMenu();
+    if (/^Digit[1-3]$/.test(code)) {
+      const i = Number(code.slice(-1)) - 1;
+      closeMenu();
+      if (motor.deliver(i, x, z, yaw)) enter(i);
+      else story.note(ui.noSpace);
+    }
+    return;
+  }
   if (!story.dialog && ["KeyM", "KeyB"].includes(code)) {
     if (menu === "map") closeMenu();
     else {
@@ -268,7 +342,10 @@ function action(code: string) {
       if (save()) story.note(ui.saved);
     } else if (code === "reset") {
       [x, z] = cfg.spawn;
-      speed = ride = jump = gravity = 0;
+      speed = ride = jump = gravity = repair = 0;
+      active = -1;
+      crowd.claimed.clear();
+      motor.restore();
       yaw = -1.98;
       fleet.forEach((m, i) => {
         const [a, b] = parking[i];
@@ -311,40 +388,30 @@ function action(code: string) {
     else story.note(ui[result]);
   }
   if (code === "Space" && !ride && jump === 0) gravity = 6;
+  if (code === "KeyG" && !ride) chooseVehicle();
+  if (code === "KeyH" && ride) sound.horn(ride);
   if (code === "KeyE") {
     if (ride) {
-      const dx = Math.cos(yaw),
-        dz = Math.sin(yaw);
-      for (const side of [1, -1]) {
-        const a = x + dx * side * 1.46,
-          b = z + dz * side * 1.46;
-        if (
-          phys.behind(x, z, dx * side, dz * side, 2) < 1.76 ||
-          land.height(a, b) < -0.5 ||
-          a <= cfg.bounds[0] + 3 ||
-          a >= cfg.bounds[2] - 3 ||
-          b <= cfg.bounds[1] + 3 ||
-          b >= cfg.bounds[3] - 3
-        )
-          continue;
-        x = a;
-        z = b;
-        break;
+      const spot = motor.exit(x, z, yaw, active);
+      if (!spot) {
+        story.note(ui.blocked);
+        return;
       }
-      ride = 0;
-      speed = 0;
+      [x, z] = spot;
+      active = -1;
+      ride = speed = repair = 0;
+      sound.note(96, 0.35, 0.15, "triangle");
     } else {
       const i = nearby();
-      if (i >= 0) {
-        ride = i + 1;
-        x = fleet[i].position.x;
-        z = fleet[i].position.z;
-        yaw = -fleet[i].rotation.y;
-        speed = jump = gravity = 0;
-      }
+      if (i >= 0) enter(i);
+      else chooseVehicle();
     }
   }
 }
+get("prompt").onclick = (e) => {
+  const el = (e.target as Element).closest("button");
+  if (el && !menu && !story.dialog) action(el.dataset.key!);
+};
 display.overlay.onclick = (e) => {
   const el = (e.target as Element).closest("button");
   if (el) action(el.dataset.key!);
@@ -356,8 +423,43 @@ onkeydown = (e) => {
 };
 onkeyup = (e) => keys.delete(e.code);
 onblur = () => keys.clear();
-renderer.domElement.onclick = () => {
+let press: { x: number; y: number } | undefined;
+renderer.domElement.onpointerdown = (e) => {
+  press = { x: e.clientX, y: e.clientY };
+};
+renderer.domElement.onclick = (event) => {
   sound.start();
+  if (
+    !ride &&
+    !menu &&
+    !story.dialog &&
+    !document.pointerLockElement &&
+    press &&
+    Math.hypot(event.clientX - press.x, event.clientY - press.y) < 6
+  ) {
+    const bounds = renderer.domElement.getBoundingClientRect();
+    const pointer = new T.Vector2(
+      ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
+      1 - ((event.clientY - bounds.top) / bounds.height) * 2,
+    );
+    const ray = new T.Raycaster();
+    ray.setFromCamera(pointer, camera);
+    ray.far = 11;
+    const hit = ray
+      .intersectObjects(
+        motor.vehicles.filter((v) => v.visible),
+        true,
+      )
+      .find(
+        (h) => h.object instanceof T.Mesh && !h.object.material.transparent,
+      );
+    if (hit) {
+      const i = motor.vehicles.findIndex((v) => v === hit.object.parent);
+      if (i >= 0 && motor.nearby(x, z, i) === i) enter(i);
+      else story.note(ui.closer);
+      return;
+    }
+  }
   renderer.domElement.requestPointerLock()?.catch(() => {});
 };
 onmousemove = (e) => {
@@ -373,8 +475,11 @@ let previous: boolean[] = [],
   lastMap = 0;
 function controls(dt: number) {
   const pad = navigator.getGamepads?.()[0];
+  padBrake = padRepair = false;
   if (!pad) return [0, 0, 0];
   const buttons = pad.buttons.map((b) => b.pressed);
+  padBrake = !!buttons[0];
+  padRepair = !!buttons[14];
   buttons.forEach((v, i) => {
     if (!v || previous[i]) return;
     if (story.dialog)
@@ -399,6 +504,8 @@ function controls(dt: number) {
             8: "KeyM",
             9: "KeyP",
             4: "KeyJ",
+            15: "KeyG",
+            10: "KeyH",
           } as Record<number, string>
         )[i] ?? "",
       );
@@ -411,7 +518,24 @@ function controls(dt: number) {
     else yaw += stick(2) * dt * 3;
     pitch = T.MathUtils.clamp(pitch + stick(3) * dt * 1.6, -0.23, 0.99);
   }
-  return [-stick(1), stick(0), Number(buttons[5])];
+  const triggers = ride
+    ? (pad.buttons[7]?.value ?? 0) - (pad.buttons[6]?.value ?? 0)
+    : 0;
+  return [-stick(1) + triggers, stick(0), Number(!!buttons[5])];
+}
+function collision(dx: number, dz: number, closing: number, other?: number) {
+  if (!ride || crashDelay > 0) return;
+  const { panel, points } = motor.hit(active, dx, dz, closing);
+  if (!points) return;
+  if (other !== undefined) motor.hit(other, -dx, -dz, closing);
+  crashDelay = 0.7;
+  impact = true;
+  stress += Math.min(17, 4 + points * 0.26);
+  story.note(
+    damage(motor.states[active]) === 100
+      ? ui.breakdown
+      : ui.panels[panel] + "  ·  +" + points + " % " + ui.damage,
+  );
 }
 let time = performance.now(),
   frames = 0,
@@ -464,13 +588,34 @@ renderer.setAnimationLoop(() => {
   }
   time = now;
   const [gas, turn, run] = controls(dt);
-  sound.update(speed, ride, impact, !!menu || story.dialog);
+  sound.update(
+    speed,
+    ride && damage(motor.states[active]) === 100 ? 0 : ride,
+    impact,
+    !!menu || story.dialog,
+  );
   if (menu || story.dialog) {
     story.timer -= dt;
-    display.prompt(x, z, yaw, ride, nearby(), stress);
+    display.prompt(x, z, yaw, ride, vehicleKind(nearby()), stress);
     return;
   }
   impact = false;
+  crashDelay = Math.max(0, crashDelay - dt);
+  const target = ride ? active : keys.has("KeyR") || padRepair ? nearby() : -1;
+  if (target !== repairTarget) repair = 0;
+  repairTarget = target;
+  const fixing =
+    target >= 0 &&
+    damage(motor.states[target]) > 0 &&
+    Math.abs(speed) < 0.55 &&
+    (keys.has("KeyR") || padRepair);
+  repair = fixing ? Math.min(1, repair + dt / 1.65) : 0;
+  if (repair === 1) {
+    motor.states[target] = condition();
+    repair = 0;
+    sound.note(880);
+    story.note(ui.repaired);
+  }
   const forward = T.MathUtils.clamp(
       gas + axis("KeyW", "KeyS") + axis("ArrowUp", "ArrowDown"),
       -1,
@@ -483,20 +628,41 @@ renderer.setAnimationLoop(() => {
     );
   const stair = hero?.onStairs(x, z) ?? false;
   const sprint = run || keys.has("ShiftLeft");
-  const max =
-    stair && !ride ? (sprint ? 3.4 : 1.55) : [sprint ? 8 : 4, 32, 8, 12][ride];
-  speed = T.MathUtils.damp(
-    speed,
-    (keys.has("Space") && ride ? 0 : forward) *
-      max *
-      (ride && forward < 0 ? 0.35 : 1),
-    ride ? 2.45 : 13,
-    dt,
-  );
+  const drive = ride ? performanceFor(ride, motor.states[active]) : undefined;
+  const max = drive
+    ? drive.max
+    : stair
+      ? sprint
+        ? 3.4
+        : 1.55
+      : sprint
+        ? 8
+        : 4;
+  const braking = ride && (keys.has("Space") || padBrake);
+  const previousSpeed = speed;
+  speed =
+    max === 0
+      ? 0
+      : T.MathUtils.damp(
+          speed,
+          (braking || fixing ? 0 : forward) *
+            max *
+            (ride && forward < 0 ? 0.35 : 1),
+          braking ? 11 : drive ? 2.45 : 13,
+          dt,
+        );
+  if (drive && Math.abs(speed) > Math.abs(previousSpeed)) {
+    const maxChange = drive.acceleration * dt;
+    speed =
+      previousSpeed +
+      T.MathUtils.clamp(speed - previousSpeed, -maxChange, maxChange);
+  }
   yaw +=
     steer *
     dt *
-    (ride ? Math.min(1, Math.abs(speed) / 3) * Math.sign(speed) * 1.6 : 2.6);
+    (drive
+      ? Math.min(1, Math.abs(speed) / 3) * Math.sign(speed) * drive.steering
+      : 2.6);
   orbit = T.MathUtils.damp(orbit, 0, ride ? 2 : 12, dt);
   phys.sync(x, z, tiles.loaded, extra);
   const pos = phys.move(
@@ -505,26 +671,36 @@ renderer.setAnimationLoop(() => {
     Math.sin(yaw) * speed,
     -Math.cos(yaw) * speed,
     dt,
-    ride === 1,
+    ride,
+    yaw,
   );
   const [l, t, r, b] = cfg.bounds;
+  const obstacle = ride
+    ? motor.obstruction(active, x, z, pos.x, pos.z, yaw)
+    : undefined;
   const blocked =
+    !!obstacle ||
     (ride !== 0 && !stair && hero?.onStairs(pos.x, pos.z)) ||
     land.height(pos.x, pos.z) < -0.5 ||
     pos.x < l + 3 ||
     pos.z < t + 3 ||
     pos.x > r - 3 ||
     pos.z > b - 3;
-  if (
-    blocked ||
-    Math.hypot(pos.x - x, pos.z - z) < Math.abs(speed) * dt * 0.48
-  ) {
-    if (Math.abs(speed) > 4) {
-      stress += 5;
-      impact = true;
-    }
-    speed = 0;
+  const loss = Math.hypot(pos.lossX, pos.lossZ);
+  const stopped =
+    Math.hypot(pos.x - x, pos.z - z) < Math.abs(speed) * dt * 0.48;
+  if (ride) {
+    if (obstacle)
+      collision(obstacle.dx, obstacle.dz, obstacle.closing / dt, obstacle.i);
+    else if (!blocked && loss > 1)
+      collision(pos.lossX, pos.lossZ, Math.min(loss, Math.abs(speed)));
+    else if (stopped && !blocked)
+      collision(Math.sin(yaw) * speed, -Math.cos(yaw) * speed, Math.abs(speed));
+  } else if ((blocked || stopped) && Math.abs(speed) > 4) {
+    impact = true;
+    stress += 5;
   }
+  if (blocked || stopped) speed = 0;
   if (!blocked) {
     x = pos.x;
     z = pos.z;
@@ -536,7 +712,7 @@ renderer.setAnimationLoop(() => {
   const floor = land.height(x, z),
     y = floor + jump;
   if (ride) {
-    const car = fleet[ride - 1];
+    const car = motor.model(active);
     car.position.set(x, floor, z);
     car.rotation.y = -yaw;
   }
@@ -577,9 +753,30 @@ renderer.setAnimationLoop(() => {
   if (Math.abs(su) < 58 && Math.abs(sv) < 40 && floor > 15.5)
     camera.position.y = Math.max(camera.position.y, y + 2.55);
   camera.lookAt(0, followY + (stair ? 1.52 : 1.18), 0);
-  if (crowd.update(x, z, dt, stress, speed)) {
-    impact = true;
-    stress += 12;
+  const contact = crowd.update(
+    x,
+    z,
+    dt,
+    stress,
+    speed,
+    !ride,
+    (i) => 1 - damage(motor.states[fleet.length + i]) / 100,
+  );
+  if (contact) {
+    if (ride && contact.vehicle) {
+      const { object, velocity } = contact;
+      const dx = object.position.x - x,
+        dz = object.position.z - z;
+      const rx = Math.sin(yaw) * speed + Math.sin(object.rotation.y) * velocity;
+      const rz =
+        -Math.cos(yaw) * speed + Math.cos(object.rotation.y) * velocity;
+      const closing = (dx * rx + dz * rz) / Math.max(0.1, Math.hypot(dx, dz));
+      const other = motor.vehicles.indexOf(object);
+      collision(dx, dz, closing, other < 0 ? undefined : other);
+    } else {
+      impact = true;
+      stress += 12;
+    }
     speed *= 0.48;
   }
   stress = T.MathUtils.clamp(stress - dt * 0.42, 0, 100);
@@ -602,10 +799,7 @@ renderer.setAnimationLoop(() => {
   fog.density =
     0.0023 + 0.0027 * Math.max(0, Math.cos(((hour - 7) * Math.PI) / 6)) ** 5;
   fog.color.set(0x282242).lerp(new T.Color(0xffc399), daylight);
-  shadows.forEach((m, i) => {
-    const p = fleet[i].position;
-    m.position.set(p.x, p.y + 0.065, p.z);
-  });
+  motor.update(x, z, now);
   if (story.tick(dt, impact)) {
     stress += 20;
     story.note(ui.failed);
@@ -615,10 +809,15 @@ renderer.setAnimationLoop(() => {
   runner.body.visible = !!(story.step?.end || story.step?.search);
   runner.body.position.set(gx, gy, gz);
   runner.animate(dt, story.step?.end ? 3 : 0);
-  beacon.visible = !!story.step && !story.step.search;
+  // Inside the interaction radius the prompt takes over, leaving the view clear.
+  beacon.visible =
+    !!story.step &&
+    !story.step.search &&
+    Math.hypot(gx - x, gz - z) > story.step.radius;
   beacon.position.set(gx, gy + 3.1 + Math.sin(now * 0.003) * 0.28, gz);
   beacon.rotation.y = now * 0.002;
-  display.prompt(x, z, yaw, ride, nearby(), stress);
+  const focus = ride ? active : nearby();
+  display.prompt(x, z, yaw, ride, vehicleKind(focus), stress);
   if (now - lastMap > 65) {
     map.update(x, z, yaw);
     lastMap = now;
@@ -643,8 +842,19 @@ renderer.setAnimationLoop(() => {
       Math.round(stress) +
       '"></meter></div>',
   );
-  set("speed", ride ? Math.round(Math.abs(speed) * 3.6) + " <i>km/h</i>" : "");
-  set("hints", ride ? "" : key("M") + ui.map + "　" + key("P") + ui.pause);
+
+  dashboard(
+    ride,
+    speed,
+    vehicleKind(focus),
+    motor.states[focus],
+    repair,
+    !!braking,
+  );
+  document.body.dataset.vehicle = String(focus);
+  document.body.dataset.damage = String(
+    focus < 0 ? 0 : damage(motor.states[focus]),
+  );
   set(
     "note",
     stress > 55
@@ -679,10 +889,15 @@ if (import.meta.env.DEV) {
   Object.assign(window, {
     simulation: {
       story,
+      traffic: () =>
+        crowd.cars
+          .filter((v) => v.visible && !crowd.claimed.has(v))
+          .map((v) => [v.position.x, v.position.z, v.rotation.y]),
       place(a: number, b: number, kind = 0, heading = 0) {
         x = a;
         z = b;
         ride = kind;
+        active = kind - 1;
         speed = jump = gravity = 0;
         yaw = heading;
         tiles.update(a, b);

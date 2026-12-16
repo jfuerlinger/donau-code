@@ -46,6 +46,8 @@ export function activity(
   const cars = Array.from({ length: 9 }, (_, i) =>
     vehicle(root, 1, [0x485772, 0xe7d6af, 0x328c92, 0xba405c][i % 4]),
   );
+  const claimed = new Set<T.Group>();
+  const traveled = cars.map((_, i) => i * 17.64);
   const tram = group(root);
   part(tram, 0xf5ebd6, 0, 1.68, 0, 2.4, 3.2, 15);
   part(tram, 0x28334d, 0, 2, 0, 2.44, 1.27, 15.1);
@@ -56,9 +58,9 @@ export function activity(
   let ox = Infinity,
     oz = Infinity,
     clock = 0,
-    traffic: ReturnType<typeof route>[] = [],
-    paths: typeof traffic = [],
-    track: typeof traffic = [],
+    traffic: (ReturnType<typeof route> | undefined)[] = [],
+    paths: typeof roads = [],
+    track: typeof roads = [],
     cool = 0;
   const distance = (x: number, z: number) => (r: (typeof roads)[number]) =>
     Math.min(...r.points.map(([a, b]) => (a - x) ** 2 + (b - z) ** 2));
@@ -68,6 +70,8 @@ export function activity(
     dt: number,
     stress: number,
     speed: number,
+    walking: boolean,
+    mobility: (index: number) => number,
   ) {
     if (Math.hypot(x - ox, z - oz) > 100) {
       ox = x;
@@ -78,7 +82,21 @@ export function activity(
           .filter((r) => d(r) < 160000)
           .sort((i, j) => d(i) - d(j))
           .slice(0, n);
-      traffic = nearest(roads, cars.length);
+      // Keep approaches continuous when a nearby car crosses a streaming boundary.
+      const keep = cars.map((m, i) =>
+        m.visible &&
+        !claimed.has(m) &&
+        Math.hypot(m.position.x - x, m.position.z - z) < 30
+          ? traffic[i]
+          : undefined,
+      );
+      const available = nearest(roads, cars.length * 2).filter(
+        (r) => !keep.includes(r),
+      );
+      let next = 0;
+      traffic = cars.map((m, i) =>
+        claimed.has(m) ? undefined : (keep[i] ?? available[next++]),
+      );
       paths = nearest(walks, people.length);
       track = nearest(
         rails.filter((r) => r.total > 50),
@@ -87,31 +105,41 @@ export function activity(
     }
     clock += dt;
     cool -= dt;
-    let impact = false;
+    let impact:
+      { object: T.Group; velocity: number; vehicle: boolean } | undefined;
     function move(
       m: T.Group,
-      r: (typeof roads)[number],
+      r: (typeof roads)[number] | undefined,
       velocity: number,
       i: number,
       lane = 0,
     ) {
+      const driving = lane !== 0;
+      if (driving && claimed.has(m)) return;
       m.visible = !!r;
       if (!r) return;
-      const { a, b, yaw } = r.at(clock * velocity + i * 17.64);
+      const { a, b, yaw } = r.at(
+        driving ? traveled[i] : clock * velocity + i * 17.64,
+      );
       const u = a + Math.cos(yaw) * lane,
         v = b + Math.sin(yaw) * lane;
+      const distance = Math.hypot(u - x, v - z);
+      if (driving && (!walking || distance > 4.6)) traveled[i] += dt * velocity;
       m.position.set(u, land.height(u, v), v);
       m.rotation.y = -yaw;
       if (
-        Math.hypot(u - x, v - z) < (velocity > 4 ? 2 : 1.15) &&
+        distance < (driving && !walking ? 2.45 : velocity > 4 ? 2 : 1.15) &&
+        Math.abs(land.height(x, z) - m.position.y) < 1.9 &&
         cool < 0 &&
-        Math.abs(speed) > 2
+        (Math.abs(speed) > 2 || (driving && !walking && velocity > 3))
       ) {
-        impact = true;
+        impact = { object: m, velocity, vehicle: driving || m === tram };
         cool = 2;
       }
     }
-    cars.forEach((car, i) => move(car, traffic[i], 7 + i * 0.23, i, 1.43));
+    cars.forEach((car, i) =>
+      move(car, traffic[i], (7 + i * 0.23) * mobility(i), i, 1.43),
+    );
     people.forEach((p, i) => {
       move(p.body, paths[i], 1.6, i);
       p.animate(dt, 1.6);
@@ -131,5 +159,5 @@ export function activity(
     }
     return impact;
   }
-  return { update, people: [...people, guard], cars };
+  return { update, claimed, people: [...people, guard], cars };
 }
