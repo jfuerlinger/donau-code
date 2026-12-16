@@ -230,6 +230,15 @@ export function heroes(root: T.Group, land: Land, edges: Pt[][]) {
   return {
     office,
     stadium,
+    paved(x: number, z: number) {
+      const [a, b] = office.local(x, z),
+        [u, v] = stadium.local(x, z);
+      return (
+        (a > -51.25 && a < 38 && Math.abs(b) < 8.26) ||
+        (Math.abs(u) < 58 && Math.abs(v) < 40) ||
+        (Math.abs(u + 20) < 3.35 && v >= -65 && v < -38)
+      );
+    },
     skip: (x: number, z: number) => {
       const [a, b] = office.local(x, z),
         [u, v] = stadium.local(x, z);

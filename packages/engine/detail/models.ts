@@ -3,6 +3,13 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { canvas, texture } from "../geo";
 import type { human } from "../models";
+import {
+  texture as sample,
+  uv,
+  vec3,
+  normalView,
+  positionViewDirection,
+} from "three/tsl";
 import type { Surface } from "./surfaces";
 
 const finish = (color: number, metalness = 0, roughness = 0.65, emissive = 0) =>
@@ -123,13 +130,25 @@ export function dress(
   { torso, limbs }: ReturnType<typeof human>,
   fabric: Surface,
 ) {
-  const weave = (color: number) =>
-    new T.MeshStandardMaterial({
-      color,
+  function weave(color: number) {
+    const material = new T.MeshStandardNodeMaterial({
       normalMap: fabric.normalMap,
       roughnessMap: fabric.roughnessMap,
-      normalScale: new T.Vector2(0.47, 0.47),
+      normalScale: new T.Vector2(0.79, 0.79),
     });
+    const weave = sample(fabric.map, uv()).g.mul(8).add(0.24);
+    const edge = normalView.dot(positionViewDirection).abs().oneMinus().pow(3);
+    const shadow = uv()
+      .y.mul(43)
+      .add(uv().x.mul(9).sin().mul(2.2))
+      .sin()
+      .mul(0.081)
+      .add(0.91);
+    const tint = new T.Color(color);
+    material.colorNode = vec3(tint.r, tint.g, tint.b).mul(weave).mul(shadow);
+    material.emissiveNode = vec3(0.061, 0.039, 0.037).mul(edge);
+    return material;
+  }
   const jeans = new T.MeshStandardMaterial({ ...fabric, color: 0x888a9b });
   const coat = weave(0x108d86),
     hem = weave(0x0d5257),
@@ -189,6 +208,12 @@ export function dress(
   box(bag, 0, 0.247, 0.327, 0.296, 0.009, 0.005);
   box(tag, 0.111, 0.227, 0.333, 0.012, 0.041, 0.006, 0.003, 0, 0, 0.24);
   box(metal, 0.115, 0.246, 0.335, 0.014, 0.014, 0.008);
+  for (const s of [-1, 1]) {
+    box(hem, s * 0.132, 0.17, 0.328, 0.016, 0.143, 0.003, 0.001);
+    box(metal, s * 0.132, 0.197, 0.332, 0.023, 0.022, 0.005, 0.002);
+    box(hem, s * 0.181, 0.302, 0.233, 0.025, 0.014, 0.11, 0.004);
+  }
+  box(metal, 0, 0.273, 0.312, 0.262, 0.004, 0.004, 0.002);
   box(tag, 0, 0.393, 0.295, 0.052, 0.054, 0.009, 0.006, 0, 0, Math.PI / 4);
   for (const s of [-1, 1]) {
     oval(skin, s * 0.111, 0.732, 0.001, 0.02, 0.037, 0.023);
@@ -359,6 +384,23 @@ export function coupe(car: T.Group) {
   const brake = finish(0x93000a, 0.3, 0.28, 0xff0a04),
     beam = finish(0xffffff, 0.1, 0.25, 0xfff8d7);
   const plate = finish(0xeee9e1, 0.18, 0.34);
+  const number = canvas(512, 112);
+  number.fillStyle = "#ece7d9";
+  number.fillRect(0, 0, 512, 112);
+  number.fillStyle = "#214181";
+  number.fillRect(0, 0, 46, 112);
+  number.fillStyle = "#16192b";
+  number.font = "bold 86px monospace";
+  number.fillText("DC  042", 86, 88);
+  number.fillStyle = "#bb1b25";
+  number.fillRect(216, 32, 28, 39);
+  number.fillStyle = "#fff";
+  number.fillRect(216, 43, 28, 12);
+  const badge = new T.Mesh(
+    new T.PlaneGeometry(0.475, 0.097),
+    new T.MeshStandardMaterial({ map: texture(number), roughness: 0.36 }),
+  );
+  badge.position.set(0, 0.555, 2.192);
   add(
     paint,
     shell(
@@ -579,7 +621,7 @@ export function coupe(car: T.Group) {
   );
   contact.rotation.x = -Math.PI / 2;
   contact.position.y = 0.024;
-  car.add(contact);
+  car.add(contact, badge);
   return paint;
 }
 
@@ -603,6 +645,12 @@ export function streetLife(
         child.removeFromParent();
       }
     for (const child of car.children) {
+      if (
+        child instanceof T.Mesh &&
+        child.geometry.type === "PlaneGeometry" &&
+        !child.material.transparent
+      )
+        continue;
       const copy = child.clone();
       if (copy instanceof T.Mesh && copy.material === paint)
         copy.material = finish;

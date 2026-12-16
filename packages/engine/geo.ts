@@ -149,7 +149,14 @@ export class Batch {
   pos: number[] = [];
   rgb: number[] = [];
   uv: number[] = [];
-  face(v: Face, wall: boolean, col: T.Color, scale: number) {
+  face(
+    v: Face,
+    wall: boolean,
+    col: T.Color,
+    scale: number,
+    offset = 0,
+    base = 0,
+  ) {
     const [x, z] = v[0];
     let dx = 0,
       dz = 0;
@@ -172,7 +179,10 @@ export class Batch {
         const [a, b, y] = v[i];
         this.pos.push(a / 10, y / 10, b / 10);
         this.rgb.push(col.r, col.g, col.b);
-        this.uv.push(wall ? pts[i].x / scale : 0, wall ? y / 34 : 0);
+        this.uv.push(
+          wall ? pts[i].x / scale + offset : 0,
+          wall ? (y - base) / 34 : 0,
+        );
       }
   }
   mesh(material: T.Material) {
@@ -259,7 +269,16 @@ export function buildings(
         );
       });
     }
-    for (const f of walls) batch.face(f, true, tint, glass ? 22 : 34);
+    const groundLevel = land.height(x, z) * 10;
+    for (const f of walls)
+      batch.face(
+        f,
+        true,
+        tint,
+        glass ? 22 : 30 + (seed % 9),
+        seed % 4,
+        groundLevel,
+      );
     for (const f of roofs)
       if (f.some(([a, b, h]) => h / 10 > land.height(a / 10, b / 10) + 2))
         batch.face(f, false, roof, 1);

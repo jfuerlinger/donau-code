@@ -20,5 +20,12 @@
 - Das erste spielbare Bild verwendet die bisherigen einfachen Modelle. Erst danach lädt ein dynamischer Import das Detailmodul und rund 5,5 MB lokal gehostete Fototexturen. Ein kurzer Vorlauf von 750 ms gibt dem Browser Zeit für erste Eingaben.
 - Materialdaten laden vor dem Umbau. Fehlt eine Datei, bleibt die Basisansicht spielbar. Mit `?quality=base` lässt sich diese Ansicht beibehalten. Die Tests verzögern oder blockieren die Asphalttextur gezielt.
 - GPU-Uploads und Modellwechsel verteilen sich auf mehrere Bilder. Three.js bereitet den Bodenshader asynchron vor. Beim ersten Übersetzen weiterer Shader sind kurze Ruckler möglich. Die Grafik wechselt ohne Neuladen des Spielstands, der Steuerung oder der Kollisionen.
-- Straßen, Gehwege, Grün und Wasser teilen eine aus den Kartendaten erzeugte Maske. PBR-Materialien nutzen fotografierte Oberflächen, Normalen und Rauheit. Sonnenlicht wirft dynamische Schatten im unmittelbaren Umfeld. Die Spiegelung nutzt ein Himmelsbild. Die Fenster, Rucksäcke, Kleidung, Autos und Baumkronen entstehen im Spiel.
+- Straßen, Gehwege, Grün und Wasser teilen eine aus den Kartendaten erzeugte Maske. PBR-Materialien nutzen fotografierte Oberflächen, Normalen und Rauheit. Sonnenlicht wirft dynamische Schatten im unmittelbaren Umfeld. Glanz auf Lack und Glas nutzt ein Himmelsbild. Die Fenster, Rucksäcke, Kleidung, Autos und Baumkronen entstehen im Spiel.
 - Keine Bilder aus Google Maps, Earth oder Street View. Die überprüfte Bildreferenz aus dem Stadtmodell zeigte eine Dachaufsicht. Für die Straßensicht verwenden wir [freie Materialaufnahmen](../DATA_LICENSES.md#fototexturen). Sie erhöhen die Oberflächendetails. Die tatsächliche Farbe, Ausstattung und Alterung jeder Linzer Fassade lässt sich daraus nicht ableiten.
+
+## Abendlicht und nasse Straßen
+
+- Als Motiv dient ein Sommerabend nach einem Schauer. Der Himmel wechselt zwischen Blau, Koralle und Violett. Fenster, Straßenlampen und Rücklichter leuchten bei Dämmerung. Der Nässefilm bleibt auch tagsüber sichtbar.
+- Eigene Shader kombinieren die vorhandenen CC0-Materialien mit Rissen, Reifenabrieb, Flecken und variabler Rauheit. Eine lokale Straßenmaske folgt Alex in 24-m-Schritten. Grashalme entstehen als Instanzen auf einem festen Weltgitter. Die detaillierte Grafik braucht keine weiteren Bilddownloads.
+- Die zweite Kamera rendert für Wasser, Pfützen und den Bürovorplatz ein gemeinsames Spiegelbild mit 512 × 288 Pixeln. Bei wiederholt über 70 ms pro Bild pausiert diese Kamera vier Sekunden. Die Oberfläche bleibt dann über die Umgebungsbeleuchtung sichtbar.
+- In der Detailansicht liegen die Wasserflächen auf einer eigenen Ebene. Die Ufer folgen den OSM-Polygonen und schließen zum Höhenraster hin ab. Siehe [Genauigkeit](ACCURACY.md).

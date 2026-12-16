@@ -23,4 +23,8 @@ Die Wiederholung mit dem lokalen Produktionsbuild durchlief 46 Wegpunkte inklusi
 
 ## Nachgeladene Oberflächen
 
-Die Detailstufe verändert weder Gelände noch Straßenachsen oder Kollisionsflächen. Die Straßentexturen orientieren sich an einer Maske mit 0,5 m Rasterweite. Pflasterfugen, Fahrbahnmarkierungen, Fensterteilungen, Jalousien, Bewuchs, Wolken und Reflexionen sind gestalterische Annahmen. Die Donau bleibt an den Brücken an das vereinfachte Höhenraster gebunden. Die Ansichten sind stilisierte Spielszenen.
+Die Detailstufe behält Straßenachsen, Höhen für die Bewegung und Kollisionsflächen bei. Eine 96 × 96 m große Textur um Alex bildet die Straßen mit 6,25 cm pro Pixel ab. Der Übergang beginnt 32 m vom Mittelpunkt dieser Textur und führt zur Übersicht mit 1 m pro Pixel. Die höhere Auflösung bezieht sich auf die Darstellung. Die Genauigkeit der Quelldaten bleibt gleich.
+
+Risse, Reifenabrieb, Kanaldeckel, Pfützen, Fensterteilungen, Raumbeleuchtung, Bewuchs, Brückenstützen und Straßenlampen sind gestalterische Annahmen. Die Detailansicht schneidet die Wasserflächen aus dem Gelände aus. Die Wasserhöhe entspricht dem niedrigsten Rasterpunkt der Region plus 9 cm. Das ist eine Näherung. Die vereinfachte Höhenphysik bleibt auch bei Brücken aktiv. An Ufern sind deshalb sichtbare Abweichungen zur begehbaren Fläche möglich.
+
+Die Spiegelung rechnet mit einer Ebene auf Fahrbahnhöhe unter der Figur. An Steigungen, am Fluss und bei verdeckten Objekten können sich Spiegelbilder verschieben. Der Sonnenstand und die Farben folgen einem stilisierten Tagesverlauf.

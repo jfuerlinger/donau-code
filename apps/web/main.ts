@@ -50,7 +50,7 @@ const grove = trees(root, land);
 const extra: Pt[][] = [];
 const hero =
   cfg.id === "linz" && cfg.heroes.length ? heroes(root, land, extra) : null;
-if (hero) bridges(root, land);
+const fixtures = hero ? bridges(root, land) : null;
 const map = atlas(land, cfg, story),
   crowd = activity(root, land);
 const tiles = stream(root, land, cfg.id, renderer, hero?.skip);
@@ -411,7 +411,8 @@ function controls(dt: number) {
 let time = performance.now(),
   frames = 0,
   stamp = time;
-let drawDetails: ((floor: number, daylight: number) => void) | undefined;
+let drawDetails:
+  ((floor: number, daylight: number, hour: number) => void) | undefined;
 async function enhance() {
   try {
     document.body.dataset.detail = "loading";
@@ -427,7 +428,11 @@ async function enhance() {
       grove,
       bounds: cfg.bounds,
       tiles,
-      buildings: hero ? [hero.office.g, hero.stadium.g] : [],
+      buildings: hero
+        ? [hero.office.g, hero.stadium.g, ...fixtures!.structure]
+        : [],
+      bulbs: fixtures?.bulbs ?? [],
+      exclude: hero?.paved,
       car: fleet[0],
       player: alex,
       crowd,
@@ -622,7 +627,7 @@ renderer.setAnimationLoop(() => {
           " m"
         : "",
   );
-  drawDetails?.(floor, daylight);
+  drawDetails?.(floor, daylight, hour);
   renderer.render(scene, camera);
   if (drawDetails && document.body.dataset.detail === "loading")
     document.body.dataset.detail = "ready";

@@ -1,5 +1,5 @@
 import { group, bake, part } from "../../packages/engine/models";
-import type * as T from "three/webgpu";
+import * as T from "three/webgpu";
 import type { Land } from "../../packages/engine/geo";
 export function bridges(root: T.Group, land: Land) {
   const arch = group(root, -94, 0, -662);
@@ -34,8 +34,24 @@ export function bridges(root: T.Group, land: Land) {
       }
     }
     part(arch, 0x343d51, 0, 10.7, v, 400, 1.8, 0.65);
+    part(arch, 0xb2bec5, 0, 12.13, v, 400, 0.11, 0.14);
+    for (let i = -199; i <= 199; i += 2.5)
+      part(arch, 0x899aa9, i, 11.86, v, 0.068, 0.59, 0.071);
+  }
+  // Narrow crossheads at the arch supports. Positions follow the simplified spans.
+  for (const u of [-189, -63, 63, 189]) {
+    part(arch, 0x697483, u, 4, 0, 4.5, 13, 16);
+    part(arch, 0x8e9193, u, 9, 0, 6, 1.3, 20);
   }
   bake(arch);
+  const bulbs: T.Vector3[] = [];
+  for (const v of [-10.45, 10.45]) {
+    for (let i = -190; i <= 190; i += 17) {
+      bulbs.push(
+        new T.Vector3(i, 11.82, v).applyEuler(arch.rotation).add(arch.position),
+      );
+    }
+  }
   const p = group(root, 106, 0, -977);
   p.rotation.y = -0.7;
   part(p, 0xb7b8b2, 0, 43, 0, 4, 79, 6);
@@ -71,6 +87,7 @@ export function bridges(root: T.Group, land: Land) {
         )
           continue;
         const y = land.height(x, z);
+        bulbs.push(new T.Vector3(x, y + 6.43, z));
         part(street, 0x41465b, x, y + 3.4, z, 0.15, 6.8, 0.15);
         part(street, 0x394659, x, y + 6.8, z, 1.55, 0.18, 0.51);
         part(street, 0xffdb9c, x, y + 6.68, z, 1.43, 0.08, 0.42);
@@ -78,4 +95,5 @@ export function bridges(root: T.Group, land: Land) {
     }
   }
   bake(street);
+  return { bulbs, structure: [arch, p, street] };
 }

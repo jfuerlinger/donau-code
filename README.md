@@ -8,6 +8,10 @@ Freitag, kurz vor Dienstschluss. Die Produktion steht und Alex Gruber von Byteuf
 
 Die erste Ansicht ist sofort steuerbar. Danach lädt das Spiel rund 5,5 MB Fototexturen, detailliertere Modelle, Spiegelungen und Schatten nach. Auf schwächeren Geräten kannst du die [einfache Grafik behalten](https://donau-code.vercel.app/?quality=base).
 
+Die Detailansicht zeigt Linz nach einem Schauer. Pfützen spiegeln die Umgebung. Auf dem Asphalt siehst du Risse und Reifenspuren. Mit der Dämmerung leuchten Fenster und Straßenlampen auf.
+
+![Fahrt auf nasser Straße mit beleuchteten Fenstern](docs/images/strasse.jpg)
+
 ## Spielen
 
 Du startest auf dem Bürovorplatz. Drücke **E**, fahre mit **W** los und lenke mit **A/D**. Die türkise Linie zeigt die Richtung zum Ziel. Beim ersten Auftrag bleiben vier Minuten. Drücke am Ziel **F**. Nach einem Fehlschlag beginnt ein neuer Versuch.
