@@ -25,15 +25,19 @@ function route(points: Pt[]) {
   }
   return { at, total, points };
 }
-export function activity(root: T.Group, land: Land) {
+export function activity(
+  root: T.Group,
+  land: Land,
+  clearRoute?: (path: Pt[]) => boolean,
+) {
   const roads = land.data.roads
     .filter(([w]) => w >= 7)
     .map((r) => route(r[2]))
-    .filter((r) => r.total > 62);
+    .filter((r) => r.total > 62 && (!clearRoute || clearRoute(r.points)));
   const walks = land.data.roads
     .filter(([w]) => w <= 4)
     .map((r) => route(r[2]))
-    .filter((r) => r.total > 26);
+    .filter((r) => r.total > 26 && (!clearRoute || clearRoute(r.points)));
   const rails = land.data.tracks.map(route).sort((a, b) => b.total - a.total);
   const people = Array.from({ length: 10 }, (_, i) =>
     human(root, [0xe48056, 0x563883, 0xd4bf47, 0x395492][i % 4], false),

@@ -28,3 +28,9 @@ Die Detailstufe behält Straßenachsen, Höhen für die Bewegung und Kollisionsf
 Risse, Reifenabrieb, Kanaldeckel, Pfützen, Fensterteilungen, Raumbeleuchtung, Bewuchs, Brückenstützen und Straßenlampen sind gestalterische Annahmen. Die Detailansicht schneidet die Wasserflächen aus dem Gelände aus. Die Wasserhöhe entspricht dem niedrigsten Rasterpunkt der Region plus 9 cm. Das ist eine Näherung. Die vereinfachte Höhenphysik bleibt auch bei Brücken aktiv. An Ufern sind deshalb sichtbare Abweichungen zur begehbaren Fläche möglich.
 
 Die Spiegelung rechnet mit einer Ebene auf Fahrbahnhöhe unter der Figur. An Steigungen, am Fluss und bei verdeckten Objekten können sich Spiegelbilder verschieben. Der Sonnenstand und die Farben folgen einem stilisierten Tagesverlauf.
+
+## Fassaden und Aufgänge
+
+Geschossteilung, Erker, Balkone, Schaufenster, Vordächer, Farben und Fensterläden sind prozedural gestaltet. Türen und kleine Eingangsstufen an gewöhnlichen Häusern sind Kulissen. Die Kollisionsgrenze bleibt am Grundriss. An stark geneigten Straßen oder bei verschachtelten Gebäudeteilen können sich Aufbauten überlagern. Kleine oder hoch liegende Wandstücke behalten die einfachere Darstellung.
+
+Am Stadion sind sechs Läufe mit je 14 Stufen, 17,25 cm Steigung und 27,5 cm Auftritt sowie fünf Podeste von je 1,28 m modelliert. Durch die Sitzreihen führen 27 weitere Stufen zum Spielfeld. Maße, Geländer, Sitzschalen und die Nummer des Eingangs sind Entwurfsentscheidungen. Die Animation nähert die Beinbewegung an. Die Füße werden nicht einzeln auf jeder Stufe fixiert.

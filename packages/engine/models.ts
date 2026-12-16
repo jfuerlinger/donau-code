@@ -106,9 +106,19 @@ export function human(parent: T.Group, jacket = 0x00b8b1, bag = true) {
     return { hip, knee, arm, s };
   });
   let phase = 0;
-  function animate(dt: number, speed: number, riding = 0, jump = false) {
+  function animate(
+    dt: number,
+    speed: number,
+    riding = 0,
+    jump = false,
+    stair = false,
+  ) {
     const walk = Math.min(1, Math.abs(speed) * 0.48);
-    phase += dt * (4 + Math.min(11, Math.abs(speed) * 1.75));
+    phase +=
+      dt *
+      (stair
+        ? (Math.abs(speed) * Math.PI) / 0.55
+        : 4 + Math.min(11, Math.abs(speed) * 1.75));
     torso.position.y = 0.91 + 0.037 * Math.abs(Math.sin(phase)) * walk;
     torso.rotation.x = riding ? -0.3 : -0.12 * walk;
     for (const { hip, knee, arm, s } of limbs) {
@@ -119,6 +129,11 @@ export function human(parent: T.Group, jacket = 0x00b8b1, bag = true) {
         riding === 3
           ? -0.98 + a * 0.45
           : -Math.max(0, Math.cos(phase) * s) * walk * 0.82;
+      if (stair && !jump && !riding) {
+        const lift = Math.max(0, Math.cos(phase) * s) * walk;
+        hip.rotation.x += lift * 0.73;
+        knee.rotation.x -= lift * 0.49;
+      }
       arm.rotation.x = riding ? 1.12 : -a * 0.72;
     }
   }

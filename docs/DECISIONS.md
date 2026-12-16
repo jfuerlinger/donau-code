@@ -29,3 +29,11 @@
 - Eigene Shader kombinieren die vorhandenen CC0-Materialien mit Rissen, Reifenabrieb, Flecken und variabler Rauheit. Eine lokale Straßenmaske folgt Alex in 24-m-Schritten. Grashalme entstehen als Instanzen auf einem festen Weltgitter. Die detaillierte Grafik braucht keine weiteren Bilddownloads.
 - Die zweite Kamera rendert für Wasser, Pfützen und den Bürovorplatz ein gemeinsames Spiegelbild mit 512 × 288 Pixeln. Bei wiederholt über 70 ms pro Bild pausiert diese Kamera vier Sekunden. Die Oberfläche bleibt dann über die Umgebungsbeleuchtung sichtbar.
 - In der Detailansicht liegen die Wasserflächen auf einer eigenen Ebene. Die Ufer folgen den OSM-Polygonen und schließen zum Höhenraster hin ab. Siehe [Genauigkeit](ACCURACY.md).
+
+## Häuser und Stiegen
+
+- Die Stadtgeometrie liefert Wandbreite, Lage und Traufhöhe. Pro Fassade teilen sich Fenstertextur und 3D-Details dasselbe Raster. Alle Teilflächen des Grundrisses bestimmen, wohin die Fassade zeigt. Der Gebäudestandort bestimmt die wiederkehrende Gestaltung. Kleine rechteckige OSM-Ergänzungen können ein Walmdach innerhalb ihrer vorgegebenen Höhe erhalten.
+- Erst nach dem Laden der Detailstufe entstehen Erker, Balkone, Fensterläden, Portale und Geschäftsauslagen. Drei wiederverwendbare Instanzpuffer begrenzen die Geometrie im Umkreis von 127 m. Die nächsten Fassaden haben Vorrang. Nach 11 m oder nach einem Wechsel der Kacheln wird die Auswahl aktualisiert.
+- Ein gemeinsamer Stufenplan bestimmt Auftritt, Höhe und Gehfläche. Die Kamera gleicht die Höhensprünge teilweise aus. Alex hebt beim Gehen die Knie. Die äußere Stadionstiege ist für Fußgänger reserviert. Die Sitzreihen verwenden eine gemeinsame Sitzschale mit Rückenlehne.
+- Die Umgebungsrouten für Verkehr und Passanten werden beim Laden auf Überschneidungen mit der Außenstiege geprüft. Eine großzügige Sperrfläche schließt auch Routen in unmittelbarer Nähe aus. Die Daten für Straßen und Wege bleiben unverändert.
+- Dauern nach dem ersten Bild beim Laden drei sichtbare Frames hintereinander je über 175 ms, halbiert das Spiel die interne Auflösung pro Achse für diesen Seitenaufruf. Bei bereits reduzierter Auflösung entfallen beim Aufbau der Detailansicht die dynamischen Schatten und der zusätzliche Spiegelungsdurchlauf. Die neuen Fassaden und Stiegen bleiben sichtbar.

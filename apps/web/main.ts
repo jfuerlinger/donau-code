@@ -52,7 +52,7 @@ const hero =
   cfg.id === "linz" && cfg.heroes.length ? heroes(root, land, extra) : null;
 const fixtures = hero ? bridges(root, land) : null;
 const map = atlas(land, cfg, story),
-  crowd = activity(root, land);
+  crowd = activity(root, land, hero?.clearRoute);
 const tiles = stream(root, land, cfg.id, renderer, hero?.skip);
 let [x, z] = cfg.spawn,
   yaw = -1.98,
@@ -64,12 +64,17 @@ let [x, z] = cfg.spawn,
   ride = 0,
   stress = 0;
 const check = new URLSearchParams(location.search).get("view");
+if (hero && check === "platz") {
+  [x, z] = cfg.pois["Hauptplatz"];
+  yaw = 1.54;
+  pitch = -0.22;
+}
 if (hero && check === "stand") {
   [x, z] = hero.stadium.world(-20, -36);
   yaw = -2.53;
 }
 if (hero && check === "entry") {
-  [x, z] = hero.stadium.world(-20, -66);
+  [x, z] = hero.stadium.world(-20, -72);
   yaw = -2.53;
 }
 if (hero && check === "office") {
@@ -411,6 +416,9 @@ function controls(dt: number) {
 let time = performance.now(),
   frames = 0,
   stamp = time;
+let followY = 0;
+let slowFrames = 0,
+  reduced = false;
 let drawDetails:
   ((floor: number, daylight: number, hour: number) => void) | undefined;
 async function enhance() {
@@ -445,6 +453,15 @@ async function enhance() {
 renderer.setAnimationLoop(() => {
   const now = performance.now(),
     dt = Math.max(0.001, Math.min(0.066, (now - time) / 1000));
+  // Several consecutive multi-hundred-ms frames indicate severe GPU pressure.
+  // Ignore first-frame shader compilation and individual streaming stalls.
+  if (!drawDetails && !reduced && document.body.dataset.ready) {
+    slowFrames = !document.hidden && now - time > 175 ? slowFrames + 1 : 0;
+    if (slowFrames >= 3) {
+      reduced = true;
+      renderer.setPixelRatio(0.5);
+    }
+  }
   time = now;
   const [gas, turn, run] = controls(dt);
   sound.update(speed, ride, impact, !!menu || story.dialog);
@@ -464,7 +481,10 @@ renderer.setAnimationLoop(() => {
       -1,
       1,
     );
-  const max = [run || keys.has("ShiftLeft") ? 8 : 4, 32, 8, 12][ride];
+  const stair = hero?.onStairs(x, z) ?? false;
+  const sprint = run || keys.has("ShiftLeft");
+  const max =
+    stair && !ride ? (sprint ? 3.4 : 1.55) : [sprint ? 8 : 4, 32, 8, 12][ride];
   speed = T.MathUtils.damp(
     speed,
     (keys.has("Space") && ride ? 0 : forward) *
@@ -489,6 +509,7 @@ renderer.setAnimationLoop(() => {
   );
   const [l, t, r, b] = cfg.bounds;
   const blocked =
+    (ride !== 0 && !stair && hero?.onStairs(pos.x, pos.z)) ||
     land.height(pos.x, pos.z) < -0.5 ||
     pos.x < l + 3 ||
     pos.z < t + 3 ||
@@ -522,7 +543,7 @@ renderer.setAnimationLoop(() => {
   alex.body.visible = ride !== 1;
   alex.body.position.set(x, y + (ride === 2 ? 0.18 : 0), z);
   alex.body.rotation.y = -yaw;
-  alex.animate(dt, speed, ride, !!jump);
+  alex.animate(dt, speed, ride, !!jump, stair);
   shade.position.set(x, floor + 0.055, z);
   shade.scale.set(ride === 1 ? 2.6 : 1, ride === 1 ? 3.5 : 1, 1);
   root.position.set(-x, 0, -z);
@@ -530,13 +551,21 @@ renderer.setAnimationLoop(() => {
     v = Math.cos(yaw + orbit);
   let n = phys.behind(x, z, u, v, ride === 1 ? 7.4 : 4.15);
   const [su, sv] = hero?.stadium.local(x, z) ?? [Infinity, Infinity];
+  // The concrete plinth hides all seat shells from street level.
+  if (hero)
+    for (const rows of hero.seatRows)
+      rows.visible = Math.abs(su) < 68 && Math.abs(sv) < 56 && y > 11;
   if (Math.abs(su) < 58 && Math.abs(sv) < 40 && floor > 15.5)
     n = Math.min(n, 2.4);
+  followY =
+    stair && Math.abs(y - followY) < 1
+      ? T.MathUtils.damp(followY, y, 17, dt)
+      : y;
   camera.position.set(
     u * n,
     Math.max(
       land.height(x + u * n, z + v * n) + 0.55,
-      y + 1.23 + n * Math.tan(pitch) + (ride === 1 ? 0.7 : 0),
+      followY + 1.23 + n * Math.tan(pitch) + (ride === 1 ? 0.7 : 0),
     ),
     v * n,
   );
@@ -547,7 +576,7 @@ renderer.setAnimationLoop(() => {
     );
   if (Math.abs(su) < 58 && Math.abs(sv) < 40 && floor > 15.5)
     camera.position.y = Math.max(camera.position.y, y + 2.55);
-  camera.lookAt(0, y + 1.18, 0);
+  camera.lookAt(0, followY + (stair ? 1.52 : 1.18), 0);
   if (crowd.update(x, z, dt, stress, speed)) {
     impact = true;
     stress += 12;

@@ -1,3 +1,4 @@
+import { frontage, hipRoof, type Front } from "./frontage";
 import * as T from "three/webgpu";
 export type Pt = [number, number];
 type Face = [number, number, number][];
@@ -156,11 +157,14 @@ export class Batch {
     scale: number,
     offset = 0,
     base = 0,
+    height = 34,
+    axis?: Pt,
   ) {
     const [x, z] = v[0];
     let dx = 0,
       dz = 0;
-    if (wall)
+    if (axis) [dx, dz] = axis;
+    else if (wall)
       for (const p of v) {
         dx = p[0] - x;
         dz = p[1] - z;
@@ -181,7 +185,7 @@ export class Batch {
         this.rgb.push(col.r, col.g, col.b);
         this.uv.push(
           wall ? pts[i].x / scale + offset : 0,
-          wall ? (y - base) / 34 : 0,
+          wall ? (y - base) / height : 0,
         );
       }
   }
@@ -205,7 +209,8 @@ export function buildings(
 ) {
   const batch = new Batch(),
     far = new Batch(),
-    blocks: Pt[][] = [];
+    blocks: Pt[][] = [],
+    fronts: Front[] = [];
   for (const m of records) {
     let ground: Pt[][], walls: Face[], roofs: Face[];
     if (m.length === 3) {
@@ -213,15 +218,19 @@ export function buildings(
         y = land.height(...m[1][0]) * 10;
       ground = [p];
       walls = [];
-      roofs = [p.map(([x, z]) => [x, z, y + m[2] * 10])];
+      const top = y + m[2] * 10,
+        rise = Math.min(25, m[2] * 2.4);
+      const hip =
+        m[2] > 5 &&
+        m[2] < 19 &&
+        !["industrial", "office", "commercial"].includes(m[0])
+          ? hipRoof(p, top, rise)
+          : undefined;
+      const eaves: Face = p.map(([x, z]) => [x, z, hip ? top - rise : top]);
+      roofs = hip ?? [eaves];
       p.forEach(([x, z], i) => {
         const j = (i + 1) % p.length;
-        walls.push([
-          [x, z, y - 18],
-          [...p[j], y - 18],
-          roofs[0][j],
-          roofs[0][i],
-        ]);
+        walls.push([[x, z, y - 18], [...p[j], y - 18], eaves[j], eaves[i]]);
       });
     } else [, ground, walls, roofs] = m;
     const p = ground[0],
@@ -235,7 +244,10 @@ export function buildings(
     const tint = new T.Color(
         glass
           ? 0xadcee2
-          : [0xffdfb8, 0xf6b999, 0xeee0ce, 0xe6bca9, 0xc0caca][seed % 5],
+          : [
+              0xffdca1, 0xeead8b, 0xf7eedf, 0xd88777, 0xacc7c0, 0xe7d2be,
+              0xd7b477,
+            ][seed % 7],
       ),
       roof = new T.Color([0x84535a, 0x59596b, 0x995550, 0x586678][seed % 4]);
     const high = roofs.reduce(
@@ -270,18 +282,34 @@ export function buildings(
       });
     }
     const groundLevel = land.height(x, z) * 10;
-    for (const f of walls)
-      batch.face(
-        f,
-        true,
-        tint,
-        glass ? 22 : 30 + (seed % 9),
-        seed % 4,
-        groundLevel,
-      );
+    for (const f of walls) {
+      const built = frontage(f, ground, land.height, seed, m[0]);
+      if (built) {
+        const { grid, offset } = built;
+        fronts.push(grid);
+        batch.face(
+          f,
+          true,
+          tint,
+          (10 * grid.width) / grid.columns,
+          offset + (seed % 4),
+          grid.base * 10,
+          grid.storey * 10,
+          built.axis,
+        );
+      } else
+        batch.face(
+          f,
+          true,
+          tint,
+          glass ? 22 : 30 + (seed % 9),
+          seed % 4,
+          groundLevel,
+        );
+    }
     for (const f of roofs)
       if (f.some(([a, b, h]) => h / 10 > land.height(a / 10, b / 10) + 2))
         batch.face(f, false, roof, 1);
   }
-  return { mesh: batch.mesh(mat), lod: far.mesh(mat), blocks };
+  return { mesh: batch.mesh(mat), lod: far.mesh(mat), blocks, fronts };
 }

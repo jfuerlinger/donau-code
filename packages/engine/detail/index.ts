@@ -1,3 +1,4 @@
+import { streetscape } from "./streetscape";
 import type { activity } from "../ambient";
 import { coupe, dress, streetLife } from "./models";
 import { embankment } from "./bank";
@@ -72,18 +73,19 @@ export async function upgrade({
     picture("leaves.jpg"),
     picture("alpha.jpg", false),
   ]);
+  const reduced = renderer.getPixelRatio() < 1;
   const city = facade(wall, env);
   const materials = finishes(wall, metal, brick, forecourt, grass);
   for (const set of [road, paving, grass, wall, brick, fabric]) {
-    await tick();
+    if (!reduced) await tick();
     for (const tex of Object.values(set)) renderer.initTexture(tex);
   }
-  await tick();
+  if (!reduced) await tick();
   renderer.initTexture(layer);
-  await tick();
+  if (!reduced) await tick();
   renderer.initTexture(ortho);
   renderer.initTexture(pano);
-  await tick();
+  if (!reduced) await tick();
   env.mapping = T.EquirectangularReflectionMapping;
   scene.environment = env;
   scene.environmentRotation.y = 2.53;
@@ -93,9 +95,9 @@ export async function upgrade({
   sun.color.set(0xffbf76);
   renderer.domElement.style.filter = "contrast(1.09) saturate(1.12)";
   scene.environmentIntensity = 0.72;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !reduced;
   renderer.shadowMap.type = T.PCFShadowMap;
-  sun.castShadow = true;
+  sun.castShadow = !reduced;
   sun.shadow.mapSize.set(1536, 1536);
   Object.assign(sun.shadow.camera, {
     left: -29,
@@ -111,27 +113,28 @@ export async function upgrade({
   sun.shadow.radius = 2;
   scene.add(sun.target);
 
-  await tick();
+  if (!reduced) await tick();
   canopy(grove, branch, alpha);
-  await tick();
+  if (!reduced) await tick();
   const paint = coupe(car);
-  await tick();
+  if (!reduced) await tick();
   streetLife(car, paint, crowd.cars, crowd.people);
-  await tick();
+  if (!reduced) await tick();
   const illuminate = lights(land.ground.parent!, car, bulbs);
   dress(player, fabric);
-  await tick();
+  if (!reduced) await tick();
   refineBuildings(buildings, materials.map, materials.paint);
-  await tick();
+  if (!reduced) await tick();
   tiles.detail(city);
-  await tick();
+  const decorate = streetscape(land.ground.parent!, tiles, land);
+  if (!reduced) await tick();
   // Let the GPU prepare the ground and river shaders before showing them.
   const probe = new T.Mesh(land.ground.geometry, ground);
   probe.receiveShadow = true;
   probe.frustumCulled = false;
   await renderer.compileAsync(probe, camera, scene);
   await renderer.compileAsync(river, camera, scene);
-  await tick();
+  if (!reduced) await tick();
   land.ground.material.map?.dispose();
   land.ground.material.dispose();
   (land.ground as T.Mesh).material = ground;
@@ -155,6 +158,7 @@ export async function upgrade({
     sun.intensity = 0.16 + daylight * 3.62;
     const origin = land.ground.parent!.position;
     update(-origin.x, -origin.z);
-    mirror.update(floor - 0.045);
+    decorate(-origin.x, -origin.z);
+    if (!reduced) mirror.update(floor - 0.045);
   };
 }

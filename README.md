@@ -12,6 +12,10 @@ Die Detailansicht zeigt Linz nach einem Schauer. Pfützen spiegeln die Umgebung.
 
 ![Fahrt auf nasser Straße mit beleuchteten Fenstern](docs/images/strasse.jpg)
 
+[Am Hauptplatz starten](https://donau-code.vercel.app/?view=platz) oder [direkt zur Stadionstiege](https://donau-code.vercel.app/?view=entry). Beide Ansichten lassen den bisherigen Spielstand beim Öffnen unverändert und schalten die automatische Speicherung aus.
+
+![Hauptplatz mit Erkern, Balkonen und Markisen](docs/images/hauptplatz.jpg)
+
 ## Spielen
 
 Du startest auf dem Bürovorplatz. Drücke **E**, fahre mit **W** los und lenke mit **A/D**. Die türkise Linie zeigt die Richtung zum Ziel. Beim ersten Auftrag bleiben vier Minuten. Drücke am Ziel **F**. Nach einem Fehlschlag beginnt ein neuer Versuch.
@@ -38,7 +42,9 @@ Ton startet nach einer Eingabe. Der Browser speichert lokal je Region. Die Karte
 |---|---|
 | ![Stadion mit Lamellen, Aufgang und Flutlicht](docs/images/stadion.jpg) | ![Bürogebäude mit Fensterbändern](docs/images/buero.jpg) |
 
-![Spielfeld und Tribünen](docs/images/feld.jpg)
+| Aufgang mit fünf Zwischenpodesten | Blick zum Spielfeld |
+|---|---|
+| ![Stadionstiege mit Handläufen und Stufenleuchten](docs/images/stiege.jpg) | ![Tritte zwischen den Sitzreihen](docs/images/feld.jpg) |
 
 ## Lokaler Start
 

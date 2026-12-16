@@ -1,6 +1,7 @@
 import * as T from "three/webgpu";
 import { part, bake, group, oval } from "../../packages/engine/models";
-import { canvas, texture, type Pt, type Land } from "../../packages/engine/geo";
+import { seating, entry, aisle, standAisle, approach } from "./stands";
+import { type Pt, type Land } from "../../packages/engine/geo";
 const cream = 0xf5ebda,
   concrete = 0xa7a6a8,
   ink = 0x1b2741,
@@ -108,6 +109,34 @@ export function heroes(root: T.Group, land: Land, edges: Pt[][]) {
     for (let j = 0; j < 5; j++)
       oval(o, 0x3e825b, -41.6 + j * 0.8, 6.84, i * 5.6, 0.65, 0.7, 0.62);
   }
+
+  for (const sign of [-1, 1]) {
+    for (let i = 0; i < 6; i++) {
+      const y = 10 + i * 3.05;
+      part(o, ink, 0, y + 0.61, sign * 7.72, 73, 0.074, 0.18);
+      for (let j = 0; j < 7; j++) {
+        part(
+          o,
+          0xb2bec5,
+          -33 + j * 10,
+          y + 1.54,
+          sign * 7.85,
+          0.13,
+          1.94,
+          0.76,
+        );
+      }
+    }
+    part(o, 0x536171, -42.48, 7.74, sign * 3.84, 0.17, 3.54, 0.17);
+    part(o, ink, -40, 9.43, sign * 3.84, 6.52, 0.16, 0.18);
+    part(o, 0xffefad, -40, 9.333, sign * 3.77, 5.9, 0.05, 0.077);
+    for (let k = 0; k < 8; k++)
+      part(o, ink, -37.4 - k * 0.75, 9.42, sign * 2, 0.087, 0.17, 4);
+  }
+  for (let j = 0; j < 12; j++)
+    part(o, 0xb2bec5, -10 + j * 2, 19, 9.51, 0.1, 18, 0.27);
+  for (let j = 0; j < 4; j++)
+    part(o, ink, 0, 28.55 + j * 0.53, -4.13, 21, 0.14, 0.41);
   bake(o);
   // The pitch sits over the warehouse. Local v increases toward the city.
   part(s, 0x686e81, 0, 9, 0, 111, 12, 77);
@@ -135,6 +164,7 @@ export function heroes(root: T.Group, land: Land, edges: Pt[][]) {
     1,
     new T.TorusGeometry(8, 0.09, 6, 40),
   ).rotation.x = 1.57;
+  const seatRows: T.InstancedMesh[] = [];
   for (let k = 0; k < 4; k++) {
     const side = group(s);
     side.rotation.y = (k * Math.PI) / 2;
@@ -142,22 +172,32 @@ export function heroes(root: T.Group, land: Land, edges: Pt[][]) {
       offset = k % 2 ? 48 : 30;
     for (let row = 0; row < 10; row++) {
       const y = 15.2 + row * 0.43;
-      part(side, 0x9898a5, 0, y - 0.31, offset + row * 0.93, length, 0.62, 1);
-      for (let j = 0; j < length; j++) {
-        const u = j - length / 2;
-        if (j % 14 < 2 || (k === 2 && Math.abs(u - 20) < 3)) continue;
+      const cut = k === 2 ? 20 : 0;
+      for (const sign of [-1, 1]) {
+        const span = length / 2 - sign * cut - 2.95;
         part(
           side,
-          (j + row * 2) % 17 < 3 ? cream : row % 3 === 0 ? 0x12489f : blue,
-          u,
-          y + 0.21,
+          0x9898a5,
+          cut + sign * (2.95 + span / 2),
+          y - 0.31,
           offset + row * 0.93,
-          0.84,
-          0.42,
-          0.49,
+          span,
+          0.62,
+          1,
         );
       }
     }
+    standAisle(side, k === 2 ? 20 : 0, offset, 5.9);
+    part(
+      side,
+      0x9898a5,
+      k === 2 ? 20 : 0,
+      18.79,
+      offset + 8.45,
+      5.9,
+      0.56,
+      1.16,
+    );
     for (let j = 0; j < length; j += 5) {
       const u = j - length / 2;
       if (k === 2 && Math.abs(u - 20) < 5) continue;
@@ -175,6 +215,7 @@ export function heroes(root: T.Group, land: Land, edges: Pt[][]) {
     part(side, 0x2b4c8f, 0, 23.9, offset + 12, length + 2, 1.7, 0.45);
     part(side, cream, 0, 23.35, offset + 12.3, length + 2, 0.14, 0.08);
     bake(side);
+    seatRows.push(seating(side, length, offset, k === 2 ? 20 : 0));
   }
   for (const u of [-54, 54])
     for (const v of [-36, 36]) {
@@ -184,31 +225,7 @@ export function heroes(root: T.Group, land: Land, edges: Pt[][]) {
         for (let j = -1; j < 2; j++)
           part(s, 0xfffada, u + i * 0.74, 33 + j * 0.89, v, 0.59, 0.65, 0.79);
     }
-  for (let i = -5; i < 42; i++) {
-    const v = -62 + (i + 0.5) * 0.57,
-      h = 5.75 + (i + 1) * 0.33;
-    part(s, 0xadadaf, -20, h - 0.18, v, 6, 0.36, 0.61);
-    for (const u of [-23, -17]) part(s, blue, u, h + 0.43, v, 0.15, 1.14, 0.6);
-  }
-  part(s, 0xbfc4ce, -20, 19.36, -38, 6, 0.48, 2);
-  for (const u of [-23, -17]) {
-    stadium.edge(u, -62, u, -39);
-    part(s, blue, u, 10, -61, 0.52, 9, 0.54);
-  }
-  part(s, blue, -20, 14.4, -61, 6.52, 0.72, 0.56);
-  const c = canvas(128, 128);
-  c.fillStyle = "#1357ad";
-  c.fillRect(0, 0, 128, 128);
-  c.fillStyle = "white";
-  c.font = "bold 92px sans-serif";
-  c.fillText("3", 38, 99);
-  const gate = new T.Mesh(
-    new T.PlaneGeometry(3, 3),
-    new T.MeshBasicMaterial({ map: texture(c) }),
-  );
-  gate.position.set(-20, 13, -61.32);
-  gate.rotation.y = Math.PI;
-  s.add(gate);
+  approach(s, stadium.edge);
   stadium.edge(-57, -39, -23, -39);
   stadium.edge(-17, -39, 57, -39);
   stadium.edge(-57, 39, 57, 39);
@@ -218,8 +235,16 @@ export function heroes(root: T.Group, land: Land, edges: Pt[][]) {
   land.height = (x, z) => {
     const [u, v] = stadium.local(x, z),
       [a, b] = office.local(x, z);
-    if (Math.abs(u + 20) < 3.15 && v >= -64.8 && v < -39)
-      return 5.75 + (v + 62) * 0.6;
+    if (Math.abs(u + 20) < 2.95 && v >= entry.start && v < entry.end)
+      return entry.height(v);
+    if (
+      Math.abs(u - (v < 0 ? -20 : 0)) < 2.95 &&
+      Math.abs(v) >= 29.5 &&
+      Math.abs(v) <= 39
+    )
+      return aisle.height(Math.abs(v));
+    if (Math.abs(v) < 2.95 && Math.abs(u) >= 47.5 && Math.abs(u) <= 57)
+      return aisle.height(Math.abs(u) - 18);
     if (Math.abs(u) <= 57 && Math.abs(v) <= 39)
       return (
         15.08 + Math.max(0, Math.abs(u) - 47.6, Math.abs(v) - 29.6) * 0.465
@@ -230,13 +255,40 @@ export function heroes(root: T.Group, land: Land, edges: Pt[][]) {
   return {
     office,
     stadium,
+    seatRows,
+    // Reserve room for the lane offset and body of passing cars.
+    // Check whole segments, including those with both endpoints outside.
+    clearRoute(path: Pt[]) {
+      let [u, v] = stadium.local(...path[0]);
+      for (let j = 1; j < path.length; j++) {
+        const [a, b] = stadium.local(...path[j]);
+        if (
+          Math.min(a, u) < -14 &&
+          Math.max(a, u) > -26 &&
+          Math.min(b, v) < entry.end + 3 &&
+          Math.max(b, v) > entry.start - 3
+        )
+          return false;
+        u = a;
+        v = b;
+      }
+      return true;
+    },
+    onStairs(x: number, z: number) {
+      const [u, v] = stadium.local(x, z);
+      return (
+        (Math.abs(u + 20) < 3.1 && v >= entry.start && v <= -29.5) ||
+        (Math.abs(u) < 2.95 && v >= 29.5 && v <= 39) ||
+        (Math.abs(v) < 2.95 && Math.abs(u) >= 47.5 && Math.abs(u) <= 57)
+      );
+    },
     paved(x: number, z: number) {
       const [a, b] = office.local(x, z),
         [u, v] = stadium.local(x, z);
       return (
         (a > -51.25 && a < 38 && Math.abs(b) < 8.26) ||
         (Math.abs(u) < 58 && Math.abs(v) < 40) ||
-        (Math.abs(u + 20) < 3.35 && v >= -65 && v < -38)
+        (Math.abs(u + 20) < 3.35 && v >= entry.start - 0.5 && v < -38)
       );
     },
     skip: (x: number, z: number) => {
