@@ -25,6 +25,7 @@ test("Die Stadt startet vor den Fototexturen und bleibt beim Wechsel spielbar", 
     timeout: 20000,
   });
   await requested;
+  await expect(page.locator("body")).not.toHaveAttribute("data-models", /.+/);
   const body = page.locator("body");
   await expect(body).toHaveAttribute("data-detail", "loading");
   await page.keyboard.press("e");
@@ -37,6 +38,13 @@ test("Die Stadt startet vor den Fototexturen und bleibt beim Wechsel spielbar", 
   // A filtered canvas must not cover the interaction controls after the upgrade.
   await page.locator('#prompt [data-key="KeyE"]').click({ timeout: 15000 });
   await expect(body).toHaveAttribute("data-pos", /,0$/, { timeout: 15000 });
+  await expect(body).toHaveAttribute("data-models", /^[1-9]/, {
+    timeout: 30000,
+  });
+  await expect(page.locator("#source a").first()).toHaveAttribute(
+    "href",
+    "https://3d.linz.at/",
+  );
   await page.screenshot({ path: "test-results/game.jpg" });
   expect(errors).toEqual([]);
 });

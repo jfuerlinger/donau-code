@@ -353,7 +353,7 @@ export function streetscape(
   return (x: number, z: number) => {
     const moved = Math.hypot(x - px, z - pz) > 11;
     if (!moved && tiles.pending.size) return;
-    const next = Array.from(tiles.loaded.keys()).join();
+    const next = tiles.revision + "|" + Array.from(tiles.loaded.keys()).join();
     if (!moved && keys === next) return;
     keys = next;
     px = x;

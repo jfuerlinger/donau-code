@@ -1,10 +1,12 @@
 import * as T from "three/webgpu";
 import { load, buildings, facades, type Land, type Model } from "./geo";
+import { photos } from "./photos";
 export function stream(
   root: T.Group,
   land: Land,
   id: string,
   renderer: T.WebGPURenderer,
+  hasPhotos: boolean,
   skip = (x: number, z: number) => false,
 ) {
   const initial = facades();
@@ -36,18 +38,20 @@ export function stream(
   let last = "",
     currentX = 0,
     currentZ = 0;
+  const distance = (k: string) => {
+    const [i, j] = k.split("_").map(Number);
+    return Math.hypot(i * 250 + 125 - currentX, j * 250 + 125 - currentZ);
+  };
+  const layer = photos(id, loaded, distance);
   function update(x: number, z: number) {
     const center = [Math.floor(x / 75), Math.floor(z / 75)].join();
     if (center === last) return;
     last = center;
     currentX = x;
     currentZ = z;
-    const distance = (k: string) => {
-      const [i, j] = k.split("_").map(Number);
-      return Math.hypot(i * 250 + 125 - currentX, j * 250 + 125 - currentZ);
-    };
     for (const [k, obj] of loaded)
       if (distance(k) > 750) {
+        layer.remove(obj);
         root.remove(obj.mesh, obj.lod);
         obj.mesh.geometry.dispose();
         obj.lod.geometry.dispose();
@@ -74,11 +78,14 @@ export function stream(
           obj.lod.visible = distance(k) > 430;
           obj.mesh.visible = !obj.lod.visible;
           pending.delete(k);
+          layer.refresh();
         }),
       );
     }
+    layer.refresh();
   }
   function detail(material: T.MeshStandardMaterial) {
+    if (hasPhotos) void layer.start();
     initial.map?.dispose();
     initial.dispose();
     mat = material;
@@ -87,5 +94,13 @@ export function stream(
       obj.mesh.receiveShadow = obj.mesh.castShadow = true;
     }
   }
-  return { update, loaded, pending, detail };
+  return {
+    update,
+    loaded,
+    pending,
+    detail,
+    get revision() {
+      return layer.revision;
+    },
+  };
 }

@@ -16,3 +16,7 @@ Abnahme anhand von Browserprotokollen, Screenshots, Pipeline- und Logiktests, Gi
 ## M11 · Fahrzeuge und Schäden
 
 Verkehrsautos und eigene Fahrzeuge zugänglich machen, Fahrzeugruf und Bedienhinweise ergänzen. Aufprall, sichtbare Verformung, Fahrleistung, Reparatur und Spielstand als zusammenhängenden Ablauf prüfen. Danach Browserfahrt und Veröffentlichung.
+
+## M12 · Gebäude aus 3d.linz.at
+
+Die 2026er Gebäudeebenen der Stadt auswerten. Geometrie, Bildzuordnung und Maßstab im Spielgebiet prüfen, lokale Kacheln für die Detailansicht erstellen. Vorhandene Spielzugänge und schnelle Grundansicht erhalten. Quellen, Abdeckung und Grenzen dokumentieren. Browserbilder und Tests vor Veröffentlichung kontrollieren.

@@ -5,6 +5,18 @@
   "bbox": [14.275, 48.3, 14.312, 48.325],
   "bounds": [-1600, -1600, 1200, 1300],
   "spawn": [200, -653],
+  "modelLayers": {
+    "group": "linz-2026",
+    "crs": 31255,
+    "custom": [
+      [235, -686, 0.89, 45, 13],
+      [194, -562, -0.61, 59, 42]
+    ],
+    "urls": [
+      "https://3d.linz.at/static/tiles/d95a9e98-00ff-49be-8921-8315c7ac8f07_6/",
+      "https://3d.linz.at/static/tiles/be27a90b-65dc-4af0-a70a-9c127a7b029a_3/"
+    ]
+  },
   "sources": {
     "osm": "https://download.bbbike.org/osm/bbbike/Linz/Linz.osm.pbf",
     "city": "https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/",

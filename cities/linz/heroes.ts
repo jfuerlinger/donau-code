@@ -1,3 +1,4 @@
+import { officeFloors, stadiumRoof } from "./envelopes";
 import * as T from "three/webgpu";
 import { part, bake, group, oval } from "../../packages/engine/models";
 import { seating, entry, aisle, standAisle, approach } from "./stands";
@@ -54,34 +55,7 @@ export function heroes(root: T.Group, land: Land, edges: Pt[][]) {
   }
   office.edge(-3, -7, -3, 7);
   office.edge(37, -7, 37, 7);
-  for (let k = 0; k < 6; k++) {
-    const y = 10 + k * 3.05;
-    part(o, cream, 0, y, 0, 73, 1.31, 15.4);
-    part(o, glass, 0, y + 1.5, 0, 72.7, 1.8, 15.1);
-    for (const i of [-1, 1]) {
-      for (let j = -35; j <= 35; j += 2.5)
-        part(o, 0xcecec6, j, y + 1.5, i * 7.58, 0.11, 1.87, 0.15);
-      const end = part(o, cream, i * 36.5, y, 2, 8, 1.34, 13);
-      end.rotation.y = -i * 0.43;
-      part(o, glass, i * 36.5, y + 1.5, 2, 7.85, 1.8, 12.76).rotation.y =
-        -i * 0.43;
-      for (let j = -2; j < 3; j++)
-        part(
-          o,
-          0xd7d8d2,
-          i * (40.1 + j * 0.82),
-          y + 1.5,
-          3.54 - j * 1.82,
-          0.18,
-          1.87,
-          0.14,
-        );
-    }
-    part(o, glass, 1, y + 1, 7.6, 24, 2.7, 3.5);
-    part(o, cream, 1, y, 7.7, 24.4, 1.2, 3.7);
-  }
-  part(o, cream, 0, 28.27, 0, 75, 0.48, 16);
-  part(o, concrete, 1, 29, 1, 21, 3.6, 10);
+  officeFloors(o);
   part(o, 0x1c4352, -39, 9.62, 0, 9, 0.27, 9);
   part(o, 0x50e5d0, -43.5, 9.62, 0, 0.1, 0.19, 9);
   for (let j = 0; j < 6; j++) {
@@ -111,32 +85,12 @@ export function heroes(root: T.Group, land: Land, edges: Pt[][]) {
   }
 
   for (const sign of [-1, 1]) {
-    for (let i = 0; i < 6; i++) {
-      const y = 10 + i * 3.05;
-      part(o, ink, 0, y + 0.61, sign * 7.72, 73, 0.074, 0.18);
-      for (let j = 0; j < 7; j++) {
-        part(
-          o,
-          0xb2bec5,
-          -33 + j * 10,
-          y + 1.54,
-          sign * 7.85,
-          0.13,
-          1.94,
-          0.76,
-        );
-      }
-    }
     part(o, 0x536171, -42.48, 7.74, sign * 3.84, 0.17, 3.54, 0.17);
     part(o, ink, -40, 9.43, sign * 3.84, 6.52, 0.16, 0.18);
     part(o, 0xffefad, -40, 9.333, sign * 3.77, 5.9, 0.05, 0.077);
     for (let k = 0; k < 8; k++)
       part(o, ink, -37.4 - k * 0.75, 9.42, sign * 2, 0.087, 0.17, 4);
   }
-  for (let j = 0; j < 12; j++)
-    part(o, 0xb2bec5, -10 + j * 2, 19, 9.51, 0.1, 18, 0.27);
-  for (let j = 0; j < 4; j++)
-    part(o, ink, 0, 28.55 + j * 0.53, -4.13, 21, 0.14, 0.41);
   bake(o);
   // The pitch sits over the warehouse. Local v increases toward the city.
   part(s, 0x686e81, 0, 9, 0, 111, 12, 77);
@@ -210,10 +164,6 @@ export function heroes(root: T.Group, land: Land, edges: Pt[][]) {
         part(side, 0xb2bec5, u + j - 2, 12.6, offset + 9, 0.2, 12.6, 0.25);
       part(side, blue, u, 7.8, offset + 9, 4.9, 0.39, 0.2);
     }
-    part(side, 0xe1e2db, 0, 24, offset + 5, length + 2, 0.54, 14).rotation.x =
-      0.08;
-    part(side, 0x2b4c8f, 0, 23.9, offset + 12, length + 2, 1.7, 0.45);
-    part(side, cream, 0, 23.35, offset + 12.3, length + 2, 0.14, 0.08);
     bake(side);
     seatRows.push(seating(side, length, offset, k === 2 ? 20 : 0));
   }
@@ -225,6 +175,7 @@ export function heroes(root: T.Group, land: Land, edges: Pt[][]) {
         for (let j = -1; j < 2; j++)
           part(s, 0xfffada, u + i * 0.74, 33 + j * 0.89, v, 0.59, 0.65, 0.79);
     }
+  stadiumRoof(s);
   approach(s, stadium.edge);
   stadium.edge(-57, -39, -23, -39);
   stadium.edge(-17, -39, 57, -39);

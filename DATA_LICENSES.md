@@ -6,6 +6,7 @@ Die MIT-Lizenz gilt für den Programmcode. Die aufbereiteten Geodaten unter publ
 |---|---|
 | © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL | [BBBike Linz](https://download.bbbike.org/osm/bbbike/Linz/), PBF-Zeitstempel 05.12.2026 UTC. Ausschnitt, Projektion, Klassifizierung, Rundung, Breiten und Ergänzungsbauten |
 | Datenquelle: [3d.linz.at](https://3d.linz.at/), Stadt Linz, CC BY 4.0 | [Stadtmodell 2025](https://data.linz.gv.at/katalog/geodata/3d_geo_daten/2025/), [Lizenz](https://www.linz.at/stadtentwicklung/linz3d.php). CityGML-Flächen umgerechnet, quantisiert und gekachelt, eigene Materialien |
+| Datenquelle: [3d.linz.at](https://3d.linz.at/), Stadt Linz, CC BY 4.0 | [Nutzungsbedingungen](https://www.linz.at/stadtentwicklung/linz3d.php). Gebäude 2026 einschließlich Dachbilder, abgerufen am 16.12.2026. Dreiecke reprojiziert, zugeordnet und quantisiert. Bildausschnitte neu gepackt und komprimiert in `public/*/photos/`. Quellpfade in den Stadtmanifesten, Prüfsummen in `tools/pipeline/models.lock.json`. |
 | Datenquelle: Land Oberösterreich, [doris.at](https://www.doris.at/), CC BY 4.0 | [DGM](https://www.data.gv.at/datasets/68cfe491-7cdf-4781-a1f1-603cd0738abd), Gemeinde 40101, Katalog 21.08.2026, 0,5 m auf 10 m abgetastet, geglättet und für Brücken und Wasser angepasst |
 | Datenquelle: [basemap.at](https://basemap.at/), CC BY 4.0 | [Orthofoto](https://basemap.at/orthofoto/), WMTS Stufe 16 am 13.12.2026, reprojiziert, beschnitten und komprimiert. Lokales Flugdatum ungeklärt |
 

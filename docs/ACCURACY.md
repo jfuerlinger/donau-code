@@ -3,7 +3,7 @@
 Die Karte nutzt MGI / Austria GK Central (EPSG 31255), X nach Osten, Z nach Süden, Y in Metern über 250 m Gebrauchshöhe. Ursprung bei Rechtswert 71 500 und Hochwert 353 000. Die metrischen Grenzen sind gegenüber dem WGS84-Wunschrechteck gerundet. Die Umrechnung erfolgt mit PROJ. Keine unabhängige Vermessung im Gelände.
 
 - OSM-Stützpunkte der Straßen und CityGML-Polygone behalten beim Runden auf Dezimeter rechnerisch höchstens 7,1 cm horizontalen Rundungsfehler. Projektion, Aktualität, Aufnahmefehler und abweichende Datensätze sind darin nicht enthalten. Die 2-m-Grenze ist für die gesamte Szene nicht nachgewiesen.
-- Das 2025 als LoD2 angebotene Modell enthält auch lod3MultiSurface. Außenringe von Wänden und Dächern werden trianguliert. Löcher, Glasdetails und Materialien werden vereinfacht. Adressen und Originalfotos sind nicht Teil der Ausgabe. OSM-Lückenfüller nutzen gemeldete Höhe, Geschosszahl oder einen Vorgabewert.
+- Das 2025 als LoD2 angebotene Modell enthält auch lod3MultiSurface. Außenringe von Wänden und Dächern werden trianguliert. Löcher, Glasdetails und Materialien werden vereinfacht. Die Grundansicht enthält keine Originalfotos. OSM-Lückenfüller nutzen gemeldete Höhe, Geschosszahl oder einen Vorgabewert.
 - Höhen aus geglättetem 10-m-Raster. Gewässer und Brückenauffahrten modelliert, gemeinsame Fahrfläche ohne Unterführungen. Brückenhöhen, Straßenbreiten, Markierung und Fassaden sind Näherungen. Die Kartentextur liefert keine zusätzlichen Höhenmessungen.
 - Die Orthofotoebene wird über die vier projizierten Ecken entzerrt. Unterschiede zwischen Bebauungsständen, Vegetation, Bildversatz auf Dächern und Rasterung sind zu erwarten.
 
@@ -38,3 +38,11 @@ Am Stadion sind sechs Läufe mit je 14 Stufen, 17,25 cm Steigung und 27,5 cm Auf
 ## Fahrverhalten
 
 Die Schadenswerte sind für das Spiel abgestimmt. Das Modell vereinfacht Kollisionen mit anderen Fahrzeugen über Abstände und Annäherungsgeschwindigkeit. Es simuliert weder einzelne Fahrwerksteile noch eine physikalisch exakte Verformung. Die Kollisionshülle behält auch bei Dellen ihre ursprüngliche Größe. Fahrende Verkehrsautos folgen weiter ihren Straßenlinien, bis Alex einsteigt. Straßenbahnen bleiben Kulisse.
+
+## Gebäudeebenen 2026
+
+Die Pipeline transformiert die erdfesten Koordinaten (EPSG 4978) nach EPSG 31255. Bei der Zuordnung muss jeder Eckpunkt höchstens 10,5 cm von einer quantisierten Ecke entfernt liegen. Alle drei Ecken müssen dieselbe einzelne Fläche identifizieren. Die Summe der Dreiecksflächen darf höchstens 1,5 % von der Polygonfläche abweichen. Die exportierten Dreiecke rasten an den CityGML-Ecken ein. Diese Toleranzen beschreiben den Datenabgleich, keine Genauigkeit gegenüber dem Bauwerk.
+
+Im großen Ausschnitt liegen 70 638 zugeordnete Flächen in 142 Kacheln vor. Davon sind 17 281 Wandflächen und 53 357 Dachflächen. Von 8 956 Modellobjekten mit Bildmaterial haben 764 mindestens ein Wandbild und 8 745 mindestens ein Dachbild. Die Gruppen überschneiden sich. Ein Haus kann aus mehreren Modellobjekten bestehen. Ein Bild kann auch ein im Stadtmodell verwendetes Material sein. Aufnahmejahr, Farbe und aktueller Geschäftsbesatz sind ungesichert. Einzelne Schilder sind im Bildmaterial erkennbar. An schwierigen Ecken, auf unterschnittenen Flächen und an der Grenze zu künstlich gestalteten Wänden sind Nähte möglich.
+
+Am Stadion ist der äußere Dachring rund 140 × 101 m groß. Die innere Kante steigt von rund 26 auf 27,4 m über dem lokalen Nullniveau an. Die äußeren Büroflügel reichen in Gebäudelängsrichtung von etwa −43 bis +45 m. Beide Modelle verwenden vereinfachte Konturen aus Blatt 5336501. Tragwerk, Lamellen und Fensteraufteilung sind gestaltet.

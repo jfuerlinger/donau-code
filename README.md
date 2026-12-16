@@ -6,7 +6,7 @@ Freitag, kurz vor Dienstschluss. Die Produktion steht und Alex Gruber von Byteuf
 
 ![Alex auf dem Vorplatz neben dem Stadion, im Hintergrund die Neue Donaubrücke](docs/images/spawn.jpg)
 
-Die erste Ansicht ist sofort steuerbar. Danach lädt das Spiel rund 5,5 MB Fototexturen, detailliertere Modelle, Spiegelungen und Schatten nach. Auf schwächeren Geräten kannst du die [einfache Grafik behalten](https://donau-code.vercel.app/?quality=base).
+Die erste Ansicht ist sofort steuerbar. Danach lädt das Spiel rund 5,5 MB Fototexturen, detailliertere Modelle, Spiegelungen und Schatten nach. Dazu kommen lokale Gebäudeaufnahmen aus dem Stadtmodell 2026. Datenquelle: [3d.linz.at](https://3d.linz.at/). Auf schwächeren Geräten kannst du die [einfache Grafik behalten](https://donau-code.vercel.app/?quality=base).
 
 Die Detailansicht zeigt Linz nach einem Schauer. Pfützen spiegeln die Umgebung. Auf dem Asphalt siehst du Risse und Reifenspuren. Mit der Dämmerung leuchten Fenster und Straßenlampen auf.
 
@@ -14,7 +14,7 @@ Die Detailansicht zeigt Linz nach einem Schauer. Pfützen spiegeln die Umgebung.
 
 [Am Hauptplatz starten](https://donau-code.vercel.app/?view=platz) oder [direkt zur Stadionstiege](https://donau-code.vercel.app/?view=entry). Beide Ansichten lassen den bisherigen Spielstand beim Öffnen unverändert und schalten die automatische Speicherung aus.
 
-![Hauptplatz mit Erkern, Balkonen und Markisen](docs/images/hauptplatz.jpg)
+![Hauptplatz mit Aufnahmen der Linzer Fassaden](docs/images/hauptplatz.jpg)
 
 ## Spielen
 
@@ -97,12 +97,14 @@ raw/env/Scripts/python.exe tools/pipeline/run.py urfahr
 
 Unter macOS und Linux funktioniert derselbe Ablauf mit python3.12 und raw/env/bin/python. Die Pipeline lädt offene Quellen in raw, liest CityGML, GeoTIFF, OSM-PBF und WMTS, projiziert nach EPSG 31255 und legt die Ergebnisse in public je Stadt ab. Node komprimiert die Vertexdaten mit Meshopt und Basis Universal erzeugt die Fenstertextur. Die Pipeline benötigt keinen API-Schlüssel.
 
+Für die Gebäude lädt sie zusätzlich rund 610 MB 3D Tiles in den lokalen Cache. Die Zuordnung läuft nach der Meshopt-Kompression. Bei vorhandenen Grundkacheln genügt `raw/env/bin/python tools/pipeline/photos.py` (Windows `raw/env/Scripts/python.exe`). Die Variable `CITY` wählt die Region, Standard ist linz. Die Datei `photos/index.json` nennt pro Kachel Objektzahl, Flächenzahl und Anzahl der Wandflächen. `STRICT_SOURCES` prüft auch `models.lock.json`.
+
 Die URLs des OSM-Extrakts, des Geländes und des Orthofotos können neuere Daten liefern. Die SHA-256-Liste in tools/pipeline/sources.lock.json erkennt Abweichungen. Für einen strikten Abgleich vor dem Import `$env:STRICT_SOURCES = "1"` setzen. Eine identische Neugenerierung erfordert dieselben Eingabedateien. Die Rohdaten gehören nicht ins Repository.
 
 ## Neue Stadt hinzufügen
 
 1. Kopiere cities/urfahr nach cities/meine-stadt. Trage ID, Namen, Bounding Box in WGS84, metrischen Ursprung, Grenzen in Zehnmeterschritten, Datenquellen, lokale Dateinamen, Blattnummern und Lizenzen in manifest.json ein.
-2. Setze Start, Fahrzeugpositionen, Ortsmarken und Ziele in lokalen Metern. X zeigt ostwärts, Z südwärts. Für eine Region ohne Sondermodelle bleibt heroes leer.
+2. Entferne das optionale Feld `modelLayers` für Regionen ohne kompatible 3D Tiles. Setze Start, Fahrzeugpositionen, Ortsmarken und Ziele in lokalen Metern. X zeigt ostwärts, Z südwärts. Für eine Region ohne Sondermodelle bleibt heroes leer.
 3. Definiere die Aufträge in de.json. Die Validierung in packages/gameplay/quests.ts prüft Ziele, Texte, Belohnung und Optionen. Mit den vorhandenen Mechaniken lassen sich Aufträge ohne Engine-Änderung kombinieren.
 4. Starte die Pipeline mit der neuen ID und öffne /?city=meine-stadt. Überprüfe die Lage mit B. Für neue Datenformate oder Projektionen muss tools/pipeline erweitert werden. Ein individuell begehbares Modell erfordert eigene Geometrie im Stadtpaket.
 5. Ergänze Quellenangaben, Kontrollpunkte und Tests. npm run build erzeugt die statische Ausgabe in dist. Die GitHub-Anbindung von Vercel veröffentlicht main und erstellt Vorschauen für Pull Requests.

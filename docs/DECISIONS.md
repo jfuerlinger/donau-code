@@ -45,3 +45,10 @@
 - Die feste Stadtgeometrie kollidiert über Rapier mit einem abgerundeten Fahrzeugkörper. Beim Aufprall bestimmen Bewegungsrichtung und Geschwindigkeitsverlust den Schaden. Bei Kontakten mit anderen Fahrzeugen zählt die Annäherungsgeschwindigkeit. Eine Sperre von 0,7 s verhindert Mehrfachschäden durch denselben Aufprall.
 - Front, Heck, linke und rechte Seite speichern getrennte Schadenspunkte. Die Summe ist auf 100 begrenzt. Das Spiel reduziert Beschleunigung und Höchstgeschwindigkeit, bei Seitenschäden zusätzlich die Lenkreaktion. Eigene Fahrzeuggeometrien entstehen erst beim ersten Schaden. Dadurch verformt ein Treffer keine Kopien desselben Modells im Verkehr.
 - Reparaturen sind kostenlos, auch bei einer Panne. Dafür muss Alex 1,65 Sekunden lang im oder neben dem stehenden Fahrzeug bleiben und die Reparaturtaste halten. Der Notebook-Schaden einer Mission bleibt davon unabhängig.
+
+## Linzer Stadtmodell 2026
+
+- Die beiden im Stadtviewer sichtbaren Ebenen liefern triangulierte Flächen mit Bildkoordinaten. Die Pipeline verwendet die feinsten Kacheln der Ebenen für texturierte Gebäude und Dachbilder. Sie liest weder Adressfelder noch Objektmetadaten aus. Eingaben bleiben unter `raw/`.
+- Im Spiel startet weiterhin die CityGML-Hülle von 2025. Die nächste Ansicht ersetzt passende einzelne Flächen durch die vermessenen Dreiecke mit lokalen WebP-Bildausschnitten. Freistehende Dekorationen entfallen vor diesen Fassaden. Grundrisse, Kollisionen und die vereinfachte Fernansicht bleiben gleich.
+- Maximal zwei Kacheln laden gleichzeitig nach, bis 380 m Abstand zur Kachelmitte. Ab 510 m werden Fotos und zusätzliche Geometrie freigegeben. Die Bilder sind auf höchstens 3072 Pixel Kantenlänge pro Kachel begrenzt. Wandbilder erhalten mehr Platz als Dächer.
+- Die beiden begehbaren Modelle bleiben ausgespart. Die neue Dachkontur am Stadion und die gestaffelten Büroflügel folgen den lokalen Koordinaten der Linzer Modellflächen. Die eigenen Materialien vermeiden Stadionwerbung. Der Aufgang und das Foyer bleiben zugänglich.

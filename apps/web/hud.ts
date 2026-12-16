@@ -6,6 +6,8 @@ import text from "./de.json";
 import type { Story } from "../../packages/gameplay/quests";
 export const ui = text;
 export const get = (id: string) => document.getElementById(id)!;
+export const sources =
+  '© OpenStreetMap · Datenquelle: <a href="https://3d.linz.at/" target="_blank" rel="noopener">3d.linz.at</a> · Land OÖ · <a href="https://basemap.at/" target="_blank" rel="noopener">basemap.at</a>';
 const logo =
   '<svg width="48" height="38" viewBox="0 0 48 38"><path fill="#ff8062" d="M5 19a17 17 0 0 1 34 0Z"/><path stroke="#56f4d0" stroke-width="4" fill="none" d="M1 25Q8 19 17 24T34 24L45 18M2 33Q8 27 17 32T34 32L45 26"/></svg>';
 export const escapeHTML = (v: string) =>
@@ -23,7 +25,9 @@ export function hud(story: Story) {
   get("hud").innerHTML =
     '<div id="brand">' +
     logo +
-    '<strong>DONAU <i>CODE</i></strong></div><div id="mission" class="plate"></div><div id="money" class="plate"></div><div id="toast"></div><div id="prompt"></div><div id="source">© OpenStreetMap · 3d.linz.at · Land OÖ · basemap.at</div>';
+    '<strong>DONAU <i>CODE</i></strong></div><div id="mission" class="plate"></div><div id="money" class="plate"></div><div id="toast"></div><div id="prompt"></div><div id="source">' +
+    sources +
+    "</div>";
   const overlay = get("overlay");
   function prompt(
     x: number,

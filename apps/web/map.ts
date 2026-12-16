@@ -1,5 +1,5 @@
 import { canvas, trace, type Land, type Pt } from "../../packages/engine/geo";
-import { get, key, set, ui, btn } from "./hud";
+import { get, key, set, ui, btn, sources } from "./hud";
 import type { Story } from "../../packages/gameplay/quests";
 export function atlas(
   land: Land,
@@ -145,7 +145,9 @@ export function atlas(
         (debug ? ui.debug : ui.map) +
         "　 /　" +
         ui.tap +
-        '</div><div id="chart"></div><small>© OpenStreetMap · 3d.linz.at · Land OÖ · basemap.at</small>' +
+        '</div><div id="chart"></div><small>' +
+        sources +
+        "</small>" +
         btn("delete", ui.remove) +
         btn("close", ui.back) +
         "</section>",

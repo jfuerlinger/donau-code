@@ -211,7 +211,14 @@ export function buildings(
     far = new Batch(),
     blocks: Pt[][] = [],
     fronts: Front[] = [];
-  for (const m of records) {
+  const ranges: [
+    row: number,
+    face: number,
+    start: number,
+    end: number,
+    front: number,
+  ][] = [];
+  for (const [row, m] of records.entries()) {
     let ground: Pt[][], walls: Face[], roofs: Face[];
     if (m.length === 3) {
       const p = m[1].map(([x, z]) => [x * 10, z * 10] as Pt),
@@ -282,7 +289,9 @@ export function buildings(
       });
     }
     const groundLevel = land.height(x, z) * 10;
+    let face = 0;
     for (const f of walls) {
+      const start = batch.pos.length / 3;
       const built = frontage(f, ground, land.height, seed, m[0]);
       if (built) {
         const { grid, offset } = built;
@@ -306,10 +315,22 @@ export function buildings(
           seed % 4,
           groundLevel,
         );
+      if (m.length === 4)
+        ranges.push([
+          row,
+          face++,
+          start,
+          batch.pos.length / 3,
+          built ? fronts.length - 1 : -1,
+        ]);
     }
-    for (const f of roofs)
+    for (const f of roofs) {
+      const start = batch.pos.length / 3;
       if (f.some(([a, b, h]) => h / 10 > land.height(a / 10, b / 10) + 2))
         batch.face(f, false, roof, 1);
+      if (m.length === 4)
+        ranges.push([row, face++, start, batch.pos.length / 3, -1]);
+    }
   }
-  return { mesh: batch.mesh(mat), lod: far.mesh(mat), blocks, fronts };
+  return { mesh: batch.mesh(mat), lod: far.mesh(mat), blocks, fronts, ranges };
 }

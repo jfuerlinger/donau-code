@@ -42,3 +42,42 @@ test("Testregion Urfahr mit eigener Pipeline-Ausgabe", async () => {
       ).length,
     );
 });
+
+for (const city of ["linz", "urfahr"])
+  test(
+    city + " · Fotodreiecke liegen auf den zugeordneten Wänden und Dächern",
+    async () => {
+      const folder = "public/" + city + "/";
+      const index = JSON.parse(readFileSync(folder + "photos/index.json"));
+      const data = (name) =>
+        JSON.parse(gunzipSync(readFileSync(folder + name + ".bin")));
+      let total = 0;
+      for (const [key, counts] of Object.entries(index)) {
+        const records = await decode(data(key));
+        const patches = data("photos/" + key);
+        const img = readFileSync(folder + "photos/" + key + ".webp");
+        assert.equal(img.toString("ascii", 8, 12), "WEBP");
+        let faces = 0,
+          walls = 0;
+        for (const [row, changes] of Object.entries(patches)) {
+          const model = records[row];
+          assert.equal(model.length, 4);
+          const original = model[2].concat(model[3]);
+          for (const [id, tri] of Object.entries(changes)) {
+            const points = new Set(original[id].map((p) => p.join()));
+            assert.ok(tri.length && tri.length % 15 === 0);
+            for (let i = 0; i < tri.length; i += 5) {
+              assert.ok(points.has(tri.slice(i, i + 3).join()));
+              for (const v of tri.slice(i + 3, i + 5))
+                assert.ok(Number.isInteger(v) && v >= 0 && v <= 65535);
+            }
+            if (+id < model[2].length) walls++;
+            faces++;
+          }
+        }
+        assert.deepEqual(counts, [Object.keys(patches).length, faces, walls]);
+        total += walls;
+      }
+      assert.ok(total > (city === "linz" ? 15000 : 900));
+    },
+  );

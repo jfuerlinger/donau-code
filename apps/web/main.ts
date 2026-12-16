@@ -61,7 +61,14 @@ const hero =
 const fixtures = hero ? bridges(root, land) : null;
 const map = atlas(land, cfg, story),
   crowd = activity(root, land, hero?.clearRoute);
-const tiles = stream(root, land, cfg.id, renderer, hero?.skip);
+const tiles = stream(
+  root,
+  land,
+  cfg.id,
+  renderer,
+  !!cfg.modelLayers,
+  hero?.skip,
+);
 let [x, z] = cfg.spawn,
   yaw = -1.98,
   pitch = 0.21,
@@ -329,7 +336,7 @@ function action(code: string) {
           ui.credits +
           "</h2><p>" +
           ui.title +
-          ' · MIT</p><p>© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · ODbL</p><p>CC BY 4.0 · <a href="https://3d.linz.at/" target="_blank">3d.linz.at</a> · <a href="https://www.doris.at/" target="_blank">Land OÖ</a> · <a href="https://basemap.at/" target="_blank">basemap.at</a></p><p><a href="https://polyhaven.com/license" target="_blank">Poly Haven</a> · CC0</p><p><a href="https://github.com/jfuerlinger/donau-code/blob/main/DATA_LICENSES.md" target="_blank">' +
+          ' · MIT</p><p>© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> · ODbL</p><p>CC BY 4.0 · Datenquelle: <a href="https://3d.linz.at/" target="_blank">3d.linz.at</a> · <a href="https://www.doris.at/" target="_blank">Land OÖ</a> · <a href="https://basemap.at/" target="_blank">basemap.at</a></p><p><a href="https://polyhaven.com/license" target="_blank">Poly Haven</a> · CC0</p><p><a href="https://github.com/jfuerlinger/donau-code/blob/main/DATA_LICENSES.md" target="_blank">' +
           ui.credits +
           "</a></p>" +
           btn("close", ui.back) +
